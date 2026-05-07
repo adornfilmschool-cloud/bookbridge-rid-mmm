@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard – BookBridge RID MMM</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;800&family=Karla:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo: #2D3A8C;
+    --indigo-mid: #3D4EAC;
+    --indigo-light: #6B7DD6;
+    --indigo-pale: #EEF0FB;
+    --violet: #7C3AED;
+    --gold: #C8960C;
+    --gold-light: #F0C040;
+    --gold-pale: #FEF9E7;
+    --rotary-blue: #003F87;
+    --sidebar-bg: #0F1335;
+    --sidebar-w: 255px;
+    --snow: #F7F8FD;
+    --white: #FFFFFF;
+    --text-dark: #0F1335;
+    --text-mid: #3A4060;
+    --text-soft: #7E88B0;
+    --border: #E2E6F3;
+    --green: #1B7A3E;
+    --green-bg: #EAF5EF;
+    --orange: #B84F00;
+    --orange-bg: #FFF0E0;
+    --red: #B92B2B;
+    --red-bg: #FDEAEA;
+    --shadow: 0 2px 16px rgba(45,58,140,0.08);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Karla', sans-serif;
+    background: var(--snow);
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ══ SIDEBAR ══ */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--sidebar-bg);
+    position: fixed; left:0; top:0; bottom:0;
+    display: flex; flex-direction: column;
+    z-index: 200;
+  }
+
+  .sb-brand {
+    padding: 22px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; gap: 11px;
+  }
+  .sb-wheel {
+    width: 34px; height: 34px; background: var(--gold);
+    border-radius: 50%; position: relative; flex-shrink: 0;
+    animation: rot 20s linear infinite;
+  }
+  .sb-wheel::before {
+    content:''; position:absolute; width:12px; height:12px;
+    background: var(--sidebar-bg); border-radius:50%;
+    top:50%; left:50%; transform:translate(-50%,-50%);
+  }
+  @keyframes rot { to { transform:rotate(360deg); } }
+  .sb-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.85rem; font-weight: 700; color: var(--white); letter-spacing: 0.3px;
+  }
+  .sb-title span { color: var(--gold-light); }
+  .sb-sub { font-size: 0.58rem; color: rgba(255,255,255,0.25); letter-spacing: 1.2px; text-transform: uppercase; margin-top: 2px; }
+
+  /* Student chip */
+  .stu-chip {
+    margin: 14px 14px 4px;
+    background: linear-gradient(135deg, rgba(45,58,140,0.5), rgba(124,58,237,0.2));
+    border: 1px solid rgba(107,125,214,0.35);
+    border-radius: 12px; padding: 13px 14px;
+    display: flex; align-items: center; gap: 11px;
+  }
+  .stu-av {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--indigo-mid), var(--violet));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+    border: 2px solid rgba(107,125,214,0.4);
+  }
+  .stu-name { font-size: 0.85rem; font-weight: 700; color: var(--white); }
+  .stu-info { font-size: 0.63rem; color: var(--indigo-light); margin-top: 2px; }
+
+  .sb-nav { flex:1; padding: 10px; overflow-y: auto; }
+  .sb-sec { font-size: 0.58rem; font-weight: 700; color: rgba(255,255,255,0.2); text-transform: uppercase; letter-spacing: 1.5px; padding: 12px 11px 5px; }
+  .sb-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 8px;
+    cursor: pointer; transition: all 0.18s; margin-bottom: 1px; text-decoration: none;
+  }
+  .sb-item:hover { background: rgba(255,255,255,0.07); }
+  .sb-item.active { background: linear-gradient(135deg, rgba(45,58,140,0.6), rgba(124,58,237,0.3)); border-left: 3px solid var(--indigo-light); }
+  .sb-ico { font-size: 0.92rem; width: 18px; text-align:center; flex-shrink:0; }
+  .sb-lbl { font-size: 0.82rem; font-weight: 600; color: rgba(255,255,255,0.6); }
+  .sb-item.active .sb-lbl { color: var(--white); }
+  .sb-badge { margin-left:auto; font-size: 0.6rem; font-weight: 800; padding: 2px 6px; border-radius: 100px; }
+  .sb-badge.r { background: var(--red); color: var(--white); }
+  .sb-badge.g { background: var(--green); color: var(--white); }
+  .sb-badge.in { background: var(--indigo-mid); color: var(--white); }
+
+  .sb-foot { padding: 13px; border-top: 1px solid rgba(255,255,255,0.05); }
+  .sb-out {
+    width:100%; padding: 9px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 7px; color: rgba(255,255,255,0.5);
+    font-family: 'Karla', sans-serif; font-size: 0.78rem; font-weight: 700;
+    cursor: pointer; transition: all 0.18s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .sb-out:hover { background: rgba(255,255,255,0.1); color: var(--white); }
+
+  /* ══ MAIN ══ */
+  .main { margin-left: var(--sidebar-w); flex:1; display: flex; flex-direction: column; }
+
+  .topbar {
+    position: sticky; top:0; z-index:100;
+    height: 64px; background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 30px; gap: 14px;
+    box-shadow: 0 1px 6px rgba(45,58,140,0.06);
+  }
+  .tb-title { font-family: 'Unbounded', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--text-dark); }
+  .tb-sub { font-size: 0.72rem; color: var(--text-soft); margin-top: 2px; }
+  .tb-space { flex: 1; }
+  .tb-search {
+    display: flex; align-items: center;
+    background: var(--snow); border: 1.5px solid var(--border);
+    border-radius: 8px; overflow: hidden; transition: border-color 0.2s;
+  }
+  .tb-search:focus-within { border-color: var(--indigo-mid); }
+  .tb-search input {
+    padding: 7px 12px; border: none; background: transparent;
+    font-family: 'Karla', sans-serif; font-size: 0.83rem;
+    color: var(--text-dark); outline: none; width: 190px;
+  }
+  .tb-search input::placeholder { color: var(--text-soft); }
+  .tb-search-ico { padding: 0 10px; color: var(--text-soft); }
+  .tb-notif {
+    width: 36px; height: 36px; border-radius: 8px;
+    border: 1.5px solid var(--border); background: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; transition: all 0.2s;
+  }
+  .tb-notif:hover { border-color: var(--indigo-mid); }
+  .tb-notif-dot { position: absolute; top:7px; right:7px; width:7px; height:7px; border-radius:50%; background: var(--red); border: 2px solid var(--white); }
+  .tb-points {
+    background: linear-gradient(135deg, var(--indigo), var(--violet));
+    color: var(--white); font-size: 0.72rem; font-weight: 700;
+    padding: 5px 12px; border-radius: 6px; white-space: nowrap;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  /* ══ CONTENT ══ */
+  .content { padding: 24px 30px; flex:1; }
+
+  /* Hero welcome */
+  .hero-welcome {
+    background: linear-gradient(135deg, var(--sidebar-bg) 0%, var(--indigo) 50%, var(--indigo-mid) 100%);
+    border-radius: 16px; padding: 28px 32px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 22px; position: relative; overflow: hidden;
+  }
+  .hero-welcome::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(circle at 80% 30%, rgba(124,58,237,0.3) 0%, transparent 55%),
+                radial-gradient(circle at 20% 80%, rgba(200,150,12,0.12) 0%, transparent 45%);
+  }
+  .hero-welcome::after {
+    content:''; position:absolute; inset:0;
+    background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .hw-left { position:relative; z-index:1; }
+  .hw-greeting {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(1.1rem,2vw,1.4rem); font-weight: 700;
+    color: var(--white); line-height: 1.3; margin-bottom: 6px;
+  }
+  .hw-greeting span { color: var(--gold-light); }
+  .hw-sub { font-size: 0.85rem; color: rgba(255,255,255,0.6); font-weight: 400; max-width: 400px; line-height: 1.5; }
+  .hw-right { position:relative; z-index:1; display: flex; gap: 12px; }
+  .hw-card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 12px; padding: 14px 18px; text-align: center;
+    min-width: 80px;
+  }
+  .hw-n {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.6rem; font-weight: 700; color: var(--gold-light); line-height: 1;
+  }
+  .hw-l { font-size: 0.6rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.7px; margin-top: 4px; }
+
+  /* Quick action cards */
+  .quick-grid {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 14px; margin-bottom: 22px;
+  }
+  .qa {
+    background: var(--white); border-radius: 12px;
+    border: 1.5px solid var(--border); padding: 20px 16px;
+    text-align: center; cursor: pointer;
+    transition: all 0.22s; box-shadow: var(--shadow);
+    text-decoration: none; display: block;
+    animation: pop 0.4s ease both;
+  }
+  .qa:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(45,58,140,0.14); border-color: var(--indigo-mid); }
+  @keyframes pop { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+  .qa:nth-child(1){animation-delay:.05s}
+  .qa:nth-child(2){animation-delay:.1s}
+  .qa:nth-child(3){animation-delay:.15s}
+  .qa:nth-child(4){animation-delay:.2s}
+  .qa-ico { font-size: 2rem; margin-bottom: 10px; }
+  .qa-label { font-size: 0.82rem; font-weight: 700; color: var(--text-mid); margin-bottom: 4px; }
+  .qa-hint { font-size: 0.7rem; color: var(--text-soft); line-height: 1.4; }
+  .qa-badge {
+    display: inline-block; margin-top: 8px;
+    font-size: 0.65rem; font-weight: 800; padding: 3px 9px;
+    border-radius: 100px; text-transform: uppercase;
+  }
+
+  /* ══ MAIN LAYOUT ══ */
+  .main-grid { display: grid; grid-template-columns: 1fr 320px; gap: 18px; margin-bottom: 18px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+  /* Panel */
+  .panel { background: var(--white); border-radius: 12px; border: 1.5px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+  .panel-hd {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .panel-title { font-size: 0.9rem; font-weight: 800; color: var(--text-dark); display: flex; align-items: center; gap: 7px; }
+  .panel-act {
+    font-size: 0.72rem; font-weight: 800; color: var(--indigo-mid);
+    background: var(--indigo-pale); padding: 4px 11px; border-radius: 6px;
+    cursor: pointer; border: none; font-family: 'Karla', sans-serif;
+    transition: all 0.18s; text-decoration: none;
+  }
+  .panel-act:hover { background: var(--indigo-mid); color: var(--white); }
+
+  /* ══ MY REQUESTS ══ */
+  .req-list { padding: 0; }
+  .req-card {
+    padding: 14px 20px; border-bottom: 1px solid #EEF1FA;
+    display: flex; gap: 14px; align-items: flex-start;
+    transition: background 0.18s; cursor: default;
+  }
+  .req-card:last-child { border-bottom: none; }
+  .req-card:hover { background: #FAFBFF; }
+  .req-spine {
+    width: 38px; height: 50px; border-radius: 3px 6px 6px 3px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+  }
+  .req-body { flex: 1; }
+  .req-title { font-size: 0.85rem; font-weight: 800; color: var(--text-dark); margin-bottom: 3px; }
+  .req-meta { font-size: 0.72rem; color: var(--text-soft); margin-bottom: 7px; }
+  .req-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .rtag {
+    font-size: 0.64rem; font-weight: 700; padding: 2px 8px;
+    border-radius: 4px; text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .rt-sub { background: var(--indigo-pale); color: var(--indigo-mid); }
+  .rt-yr { background: var(--gold-pale); color: #7A5C00; }
+  .req-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .req-status {
+    font-size: 0.65rem; font-weight: 800; padding: 4px 10px;
+    border-radius: 100px; text-transform: uppercase; white-space: nowrap;
+  }
+  .rs-pending { background: var(--orange-bg); color: var(--orange); }
+  .rs-approved { background: var(--green-bg); color: var(--green); }
+  .rs-transit { background: var(--indigo-pale); color: var(--indigo-mid); }
+  .rs-delivered { background: var(--green-bg); color: var(--green); }
+  .rs-rejected { background: var(--red-bg); color: var(--red); }
+  .req-date { font-size: 0.68rem; color: var(--text-soft); }
+  .track-chip {
+    font-size: 0.65rem; font-weight: 800; padding: 3px 8px;
+    border-radius: 5px; background: var(--indigo-pale); color: var(--indigo-mid);
+    cursor: pointer; transition: all 0.18s; font-family: 'Karla', sans-serif;
+    border: none;
+  }
+  .track-chip:hover { background: var(--indigo-mid); color: var(--white); }
+
+  /* ══ DONATE FORM ══ */
+  .donate-form { padding: 18px; }
+  .df-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .df-field { display: flex; flex-direction: column; gap: 5px; }
+  .df-field.full { grid-column: span 2; }
+  .df-label { font-size: 0.68rem; font-weight: 800; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.6px; }
+  .df-label .req { color: var(--red); }
+  .df-input, .df-select, .df-textarea {
+    padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 7px;
+    font-family: 'Karla', sans-serif; font-size: 0.88rem;
+    color: var(--text-dark); background: var(--snow); outline: none;
+    transition: border-color 0.2s;
+  }
+  .df-input:focus, .df-select:focus, .df-textarea:focus {
+    border-color: var(--indigo-mid); background: var(--white);
+    box-shadow: 0 0 0 3px rgba(45,58,140,0.08);
+  }
+  .df-input::placeholder { color: var(--text-soft); }
+  .df-select {
+    appearance: none; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237E88B0' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+    padding-right: 28px; background-color: var(--snow);
+  }
+  .df-textarea { resize: vertical; min-height: 68px; }
+
+  /* Condition pick */
+  .cond-row { display: flex; gap: 8px; }
+  .cond-pick {
+    flex:1; padding: 8px 6px; text-align: center;
+    border: 1.5px solid var(--border); border-radius: 7px;
+    cursor: pointer; transition: all 0.18s;
+    font-size: 0.75rem; font-weight: 700; color: var(--text-soft);
+    background: var(--snow);
+  }
+  .cond-pick:hover { border-color: var(--indigo-mid); color: var(--indigo-mid); }
+  .cond-pick.sel { background: var(--indigo-mid); border-color: var(--indigo-mid); color: var(--white); }
+  .cond-pick span { display: block; font-size: 1.1rem; margin-bottom: 3px; }
+
+  .df-submit {
+    margin-top: 16px; width: 100%; padding: 12px;
+    background: linear-gradient(135deg, var(--indigo), var(--indigo-mid));
+    color: var(--white); border: none; border-radius: 8px;
+    font-family: 'Karla', sans-serif; font-size: 0.92rem; font-weight: 800;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .df-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(45,58,140,0.3); }
+
+  /* ══ WISHLIST / SEARCH ══ */
+  .search-box {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; gap: 8px;
+  }
+  .sb-in {
+    flex:1; padding: 8px 12px; border: 1.5px solid var(--border);
+    border-radius: 7px; font-family: 'Karla', sans-serif;
+    font-size: 0.83rem; color: var(--text-dark); background: var(--snow);
+    outline: none; transition: border-color 0.18s;
+  }
+  .sb-in:focus { border-color: var(--indigo-mid); }
+  .sb-go {
+    padding: 8px 16px; border-radius: 7px;
+    background: var(--indigo-mid); color: var(--white);
+    border: none; font-family: 'Karla', sans-serif;
+    font-size: 0.82rem; font-weight: 800; cursor: pointer;
+    transition: all 0.18s;
+  }
+  .sb-go:hover { background: var(--indigo); }
+
+  .wish-list { padding: 0; }
+  .wish-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 18px; border-bottom: 1px solid #EEF1FA;
+    transition: background 0.18s;
+  }
+  .wish-item:last-child { border-bottom: none; }
+  .wish-item:hover { background: #FAFBFF; }
+  .wish-spine { width: 34px; height: 44px; border-radius: 2px 5px 5px 2px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+  .wish-info { flex:1; }
+  .wish-title { font-size: 0.82rem; font-weight: 800; color: var(--text-dark); }
+  .wish-sub { font-size: 0.68rem; color: var(--text-soft); margin-top: 1px; }
+  .wish-avail {
+    font-size: 0.65rem; font-weight: 800; padding: 3px 9px;
+    border-radius: 100px; white-space: nowrap;
+  }
+  .wa-yes { background: var(--green-bg); color: var(--green); }
+  .wa-no { background: var(--red-bg); color: var(--red); }
+  .wa-soon { background: var(--gold-pale); color: var(--orange); }
+  .wish-req {
+    padding: 5px 11px; border-radius: 6px;
+    background: var(--indigo-pale); color: var(--indigo-mid);
+    border: none; font-family: 'Karla', sans-serif;
+    font-size: 0.72rem; font-weight: 800; cursor: pointer;
+    transition: all 0.18s; white-space: nowrap;
+  }
+  .wish-req:hover { background: var(--indigo-mid); color: var(--white); }
+  .wish-req.dis { background: #F0F0F0; color: var(--text-soft); cursor: not-allowed; }
+
+  /* ══ POINTS / GAMIFICATION ══ */
+  .points-section { padding: 18px; }
+  .points-hero {
+    background: linear-gradient(135deg, var(--indigo), var(--violet));
+    border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 16px;
+    position: relative; overflow: hidden;
+  }
+  .points-hero::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.1) 0%, transparent 60%);
+  }
+  .ph-label { font-size: 0.68rem; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; position:relative;z-index:1; }
+  .ph-pts {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 2.5rem; font-weight: 800; color: var(--gold-light);
+    line-height: 1; position:relative;z-index:1;
+  }
+  .ph-rank { font-size: 0.8rem; color: rgba(255,255,255,0.7); margin-top: 6px; position:relative;z-index:1; }
+  .badge-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+  .badge-item {
+    background: var(--snow); border: 1.5px solid var(--border);
+    border-radius: 9px; padding: 10px 6px; text-align: center;
+    transition: all 0.18s;
+  }
+  .badge-item:hover { border-color: var(--indigo-mid); }
+  .badge-item.earned { border-color: var(--gold); background: var(--gold-pale); }
+  .bi-ico { font-size: 1.3rem; margin-bottom: 4px; }
+  .bi-name { font-size: 0.62rem; font-weight: 800; color: var(--text-mid); text-transform: uppercase; letter-spacing: 0.3px; }
+  .bi-lock { font-size: 0.6rem; color: var(--text-soft); margin-top: 2px; }
+
+  /* ══ TIMELINE ══ */
+  .timeline { padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .tl-item { display: flex; gap: 12px; }
+  .tl-left { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .tl-dot {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; border: 2px solid var(--border);
+    background: var(--white);
+  }
+  .tl-dot.done { background: var(--green-bg); border-color: var(--green); }
+  .tl-dot.active { background: var(--indigo-pale); border-color: var(--indigo-mid); animation: tpulse 2s ease-in-out infinite; }
+  .tl-dot.pending { background: var(--snow); }
+  @keyframes tpulse { 0%,100%{box-shadow:0 0 0 0 rgba(45,58,140,0.2)}50%{box-shadow:0 0 0 6px rgba(45,58,140,0)} }
+  .tl-line { width: 2px; flex:1; background: var(--border); margin: 2px auto; min-height: 16px; }
+  .tl-line.done { background: var(--green); }
+  .tl-body { flex:1; padding-bottom: 14px; }
+  .tl-title { font-size: 0.83rem; font-weight: 800; color: var(--text-dark); margin-bottom: 2px; }
+  .tl-title.pending { color: var(--text-soft); }
+  .tl-detail { font-size: 0.72rem; color: var(--text-soft); line-height: 1.5; }
+  .tl-time { font-size: 0.67rem; color: var(--indigo-mid); font-weight: 700; margin-top: 2px; }
+
+  /* ══ RETURN CTA ══ */
+  .return-cta {
+    background: linear-gradient(135deg, #FFF8E7, #FEF3C7);
+    border: 2px solid rgba(200,150,12,0.3);
+    border-radius: 12px; padding: 18px 20px;
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 18px;
+  }
+  .rc-ico { font-size: 2.2rem; flex-shrink: 0; }
+  .rc-text { flex:1; }
+  .rc-title { font-size: 0.9rem; font-weight: 800; color: #7A5C00; margin-bottom: 3px; }
+  .rc-desc { font-size: 0.78rem; color: #9A7C00; line-height: 1.5; }
+  .rc-btn {
+    padding: 10px 18px; border-radius: 8px; border: none;
+    background: var(--gold); color: var(--text-dark);
+    font-family: 'Karla', sans-serif; font-size: 0.82rem; font-weight: 800;
+    cursor: pointer; transition: all 0.18s; white-space: nowrap;
+  }
+  .rc-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 22px; right: 22px; z-index: 9999;
+    background: var(--sidebar-bg); color: var(--white);
+    padding: 12px 18px; border-radius: 9px;
+    font-size: 0.82rem; font-weight: 600;
+    display: flex; align-items: center; gap: 9px;
+    box-shadow: 0 8px 28px rgba(45,58,140,0.25);
+    border-left: 4px solid var(--indigo-light);
+    transform: translateY(70px); opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    max-width: 320px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media(max-width:1100px){
+    .quick-grid{grid-template-columns:repeat(2,1fr)}
+    .main-grid{grid-template-columns:1fr}
+    .two-col{grid-template-columns:1fr}
+  }
+  @media(max-width:860px){
+    .sidebar{display:none}
+    .main{margin-left:0}
+    .hw-right{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-wheel"></div>
+    <div>
+      <div class="sb-title">Book<span>Bridge</span></div>
+      <div class="sb-sub">RID MMM · Tamil Nadu</div>
+    </div>
+  </div>
+
+  <div class="stu-chip">
+    <div class="stu-av">🎓</div>
+    <div>
+      <div class="stu-name">Arun Kumar M.</div>
+      <div class="stu-info">NIT Trichy · 2nd Year · Engineering</div>
+    </div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-sec">My Books</div>
+    <a class="sb-item active" href="#"><span class="sb-ico">🏠</span><span class="sb-lbl">Dashboard</span></a>
+    <a class="sb-item" href="#"><span class="sb-ico">🔍</span><span class="sb-lbl">Find Books</span></a>
+    <a class="sb-item" href="#"><span class="sb-ico">📩</span><span class="sb-lbl">My Requests</span><span class="sb-badge r">2</span></a>
+    <a class="sb-item" href="#"><span class="sb-ico">📥</span><span class="sb-lbl">Donate a Book</span></a>
+    <a class="sb-item" href="#"><span class="sb-ico">🔄</span><span class="sb-lbl">Return Books</span><span class="sb-badge g">1</span></a>
+
+    <div class="sb-sec">Tracking</div>
+    <a class="sb-item" href="#"><span class="sb-ico">📦</span><span class="sb-lbl">Track Delivery</span></a>
+    <a class="sb-item" href="#"><span class="sb-ico">❤️</span><span class="sb-lbl">Wishlist</span><span class="sb-badge in">3</span></a>
+
+    <div class="sb-sec">My Profile</div>
+    <a class="sb-item" href="#"><span class="sb-ico">🏆</span><span class="sb-lbl">Points & Badges</span></a>
+    <a class="sb-item" href="#"><span class="sb-ico">👤</span><span class="sb-lbl">My Profile</span></a>
+    <a class="sb-item" href="#"><span class="sb-ico">⚙️</span><span class="sb-lbl">Settings</span></a>
+  </nav>
+
+  <div class="sb-foot">
+    <button class="sb-out">🚪 Sign Out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div>
+      <div class="tb-title">Student Dashboard</div>
+      <div class="tb-sub">BookBridge RID MMM · Find, Donate & Track Books</div>
+    </div>
+    <div class="tb-space"></div>
+    <div class="tb-search">
+      <span class="tb-search-ico">🔍</span>
+      <input type="text" placeholder="Search for a book…">
+    </div>
+    <div class="tb-notif">🔔<div class="tb-notif-dot"></div></div>
+    <div class="tb-points">⭐ 120 pts</div>
+  </header>
+
+  <div class="content">
+
+    <!-- Hero Welcome -->
+    <div class="hero-welcome">
+      <div class="hw-left">
+        <div class="hw-greeting">Hello, <span>Arun Kumar!</span> 👋</div>
+        <div class="hw-sub">Your book request for "Engineering Mathematics" has been approved by DRR Harish. Courier pickup scheduled for today!</div>
+      </div>
+      <div class="hw-right">
+        <div class="hw-card"><div class="hw-n" id="hn1">0</div><div class="hw-l">Requested</div></div>
+        <div class="hw-card"><div class="hw-n" id="hn2">0</div><div class="hw-l">Donated</div></div>
+        <div class="hw-card"><div class="hw-n" id="hn3">0</div><div class="hw-l">Points</div></div>
+      </div>
+    </div>
+
+    <!-- Return CTA -->
+    <div class="return-cta">
+      <div class="rc-ico">🔄</div>
+      <div class="rc-text">
+        <div class="rc-title">Time to Return "Data Structures" Book!</div>
+        <div class="rc-desc">You received this book 3 months ago. Please return it so another student can benefit. Initiate return and earn 20 bonus points!</div>
+      </div>
+      <button class="rc-btn" onclick="showToast('🔄 Return request initiated! Courier will contact you.')">Initiate Return</button>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-grid">
+      <a class="qa" href="#" onclick="showToast('🔍 Opening book search…')">
+        <div class="qa-ico">🔍</div>
+        <div class="qa-label">Find a Book</div>
+        <div class="qa-hint">Search from 342+ books across RID MMM</div>
+        <span class="qa-badge" style="background:var(--green-bg);color:var(--green)">342 Available</span>
+      </a>
+      <a class="qa" href="#" onclick="showToast('📥 Opening donate form…')">
+        <div class="qa-ico">📥</div>
+        <div class="qa-label">Donate a Book</div>
+        <div class="qa-hint">Help another student & earn 30 points</div>
+        <span class="qa-badge" style="background:var(--indigo-pale);color:var(--indigo-mid)">+30 pts</span>
+      </a>
+      <a class="qa" href="#" onclick="showToast('📦 Opening courier tracking…')">
+        <div class="qa-ico">📦</div>
+        <div class="qa-label">Track Delivery</div>
+        <div class="qa-hint">BB-2847 is on its way to you!</div>
+        <span class="qa-badge" style="background:var(--gold-pale);color:var(--orange)">In Transit</span>
+      </a>
+      <a class="qa" href="#" onclick="showToast('🔄 Opening return portal…')">
+        <div class="qa-ico">🔄</div>
+        <div class="qa-label">Return a Book</div>
+        <div class="qa-hint">Return "Data Structures" — due soon</div>
+        <span class="qa-badge" style="background:var(--red-bg);color:var(--red)">Due Soon</span>
+      </a>
+    </div>
+
+    <!-- Main grid -->
+    <div class="main-grid">
+
+      <!-- My requests + donate form -->
+      <div style="display:flex;flex-direction:column;gap:18px">
+
+        <!-- My Requests -->
+        <div class="panel">
+          <div class="panel-hd">
+            <div class="panel-title">📩 My Book Requests</div>
+            <a class="panel-act">All Requests</a>
+          </div>
+          <div class="req-list" id="reqList"></div>
+        </div>
+
+        <!-- Donate form -->
+        <div class="panel">
+          <div class="panel-hd">
+            <div class="panel-title">📥 Donate a Book</div>
+            <span style="font-size:0.72rem;background:var(--indigo-pale);color:var(--indigo-mid);padding:3px 10px;border-radius:100px;font-weight:800">+30 Points</span>
+          </div>
+          <div class="donate-form">
+            <div class="df-grid">
+              <div class="df-field full">
+                <label class="df-label">Book Title <span class="req">*</span></label>
+                <input type="text" class="df-input" id="donateTitle" placeholder="Full name of the book">
+              </div>
+              <div class="df-field">
+                <label class="df-label">Author</label>
+                <input type="text" class="df-input" placeholder="Author / Publisher">
+              </div>
+              <div class="df-field">
+                <label class="df-label">Subject <span class="req">*</span></label>
+                <select class="df-select">
+                  <option value="">Select</option>
+                  <option>Engineering</option>
+                  <option>Medical / MBBS</option>
+                  <option>Arts & Science</option>
+                  <option>Commerce & CA</option>
+                  <option>Law</option>
+                  <option>School (6–12)</option>
+                </select>
+              </div>
+              <div class="df-field">
+                <label class="df-label">Year <span class="req">*</span></label>
+                <select class="df-select">
+                  <option value="">Select</option>
+                  <option>1st Year</option>
+                  <option>2nd Year</option>
+                  <option>3rd Year</option>
+                  <option>4th Year</option>
+                </select>
+              </div>
+              <div class="df-field">
+                <label class="df-label">Language</label>
+                <select class="df-select"><option>English</option><option>Tamil</option></select>
+              </div>
+              <div class="df-field full">
+                <label class="df-label">Condition <span class="req">*</span></label>
+                <div class="cond-row">
+                  <div class="cond-pick sel" onclick="selCond(this)"><span>🌟</span>Like New</div>
+                  <div class="cond-pick" onclick="selCond(this)"><span>📗</span>Good</div>
+                  <div class="cond-pick" onclick="selCond(this)"><span>📙</span>Fair</div>
+                </div>
+              </div>
+            </div>
+            <button class="df-submit" onclick="handleDonate()">📥 Submit Donation · Earn 30 Points</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right column -->
+      <div style="display:flex;flex-direction:column;gap:18px">
+
+        <!-- Delivery tracker -->
+        <div class="panel">
+          <div class="panel-hd">
+            <div class="panel-title">📦 My Delivery — BB-2847</div>
+          </div>
+          <div class="timeline" id="deliveryTimeline"></div>
+        </div>
+
+        <!-- Wishlist -->
+        <div class="panel">
+          <div class="panel-hd">
+            <div class="panel-title">❤️ My Wishlist</div>
+            <a class="panel-act">+ Add Book</a>
+          </div>
+          <div class="search-box">
+            <input class="sb-in" type="text" placeholder="Search & add to wishlist…">
+            <button class="sb-go" onclick="showToast('🔍 Searching books…')">Search</button>
+          </div>
+          <div class="wish-list" id="wishList"></div>
+        </div>
+
+        <!-- Points & Badges -->
+        <div class="panel">
+          <div class="panel-hd">
+            <div class="panel-title">🏆 Points & Badges</div>
+          </div>
+          <div class="points-section">
+            <div class="points-hero">
+              <div class="ph-label">My BookBridge Points</div>
+              <div class="ph-pts" id="ptsCount">0</div>
+              <div class="ph-rank">🏅 Rank #12 in NIT Trichy RC</div>
+            </div>
+            <div class="badge-grid" id="badgeGrid"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span>✅</span><span id="toastMsg">Done.</span></div>
+
+<script>
+// Counters
+function cnt(id,t,d){
+  setTimeout(()=>{ let n=0; const el=document.getElementById(id);
+    const s=Math.ceil(t/45);
+    const ti=setInterval(()=>{n=Math.min(n+s,t);el.textContent=n;if(n>=t)clearInterval(ti);},20);
+  },d);
+}
+cnt('hn1',3,200); cnt('hn2',2,300); cnt('hn3',120,400);
+cnt('ptsCount',120,600);
+
+// Requests
+const REQS=[
+  {title:'Engineering Mathematics Vol.I',author:'Dr. M.K. Venkataraman',subj:'Engineering',yr:'1st Yr',status:'approved',date:'Today',trackId:'BB-2847',spine:'#1565C0'},
+  {title:'Data Structures & Algorithms',author:'E. Balagurusamy',subj:'Engineering',yr:'2nd Yr',status:'transit',date:'3 days ago',trackId:'BB-2801',spine:'#6A1B9A'},
+  {title:'Fluid Mechanics',author:'Dr. R.K. Bansal',subj:'Engineering',yr:'3rd Yr',status:'pending',date:'5 days ago',trackId:null,spine:'#0277BD'},
+];
+const rsCls={approved:'rs-approved',transit:'rs-transit',pending:'rs-pending',delivered:'rs-delivered',rejected:'rs-rejected'};
+const rsLbl={approved:'✅ Approved',transit:'🚚 In Transit',pending:'⏳ Pending DRR',delivered:'✅ Delivered',rejected:'❌ Rejected'};
+const rl=document.getElementById('reqList');
+REQS.forEach(r=>{
+  rl.innerHTML+=`<div class="req-card">
+    <div class="req-spine" style="background:${r.spine}22;border-left:3px solid ${r.spine}">📚</div>
+    <div class="req-body">
+      <div class="req-title">${r.title}</div>
+      <div class="req-meta">${r.author}</div>
+      <div class="req-tags">
+        <span class="rtag rt-sub">${r.subj}</span>
+        <span class="rtag rt-yr">${r.yr}</span>
+      </div>
+    </div>
+    <div class="req-right">
+      <span class="req-status ${rsCls[r.status]}">${rsLbl[r.status]}</span>
+      <div class="req-date">${r.date}</div>
+      ${r.trackId?`<button class="track-chip" onclick="showToast('📦 Tracking ${r.trackId}…')">Track ${r.trackId}</button>`:''}
+    </div>
+  </div>`;
+});
+
+// Delivery timeline
+const STEPS=[
+  {ico:'✅',title:'Request Approved',detail:'DRR Harish approved your request',time:'Today, 9:30 AM',state:'done'},
+  {ico:'📥',title:'Book Packed',detail:'NIT Trichy Rotaract Club packed your book',time:'Today, 11:00 AM',state:'done'},
+  {ico:'🚚',title:'Courier Picked Up',detail:'ST Courier collected from NIT Trichy RC',time:'Today, 1:15 PM',state:'active'},
+  {ico:'📬',title:'Out for Delivery',detail:'Your book is coming to you!',time:'Expected today 4–6 PM',state:'pending'},
+  {ico:'🎉',title:'Delivered!',detail:'Enjoy your book — remember to return it!',time:'ETA: Today evening',state:'pending'},
+];
+const tl=document.getElementById('deliveryTimeline');
+STEPS.forEach((s,i)=>{
+  const ico=s.state==='done'?'✓':s.state==='active'?s.ico:'·';
+  const isLast=i===STEPS.length-1;
+  tl.innerHTML+=`<div class="tl-item">
+    <div class="tl-left">
+      <div class="tl-dot ${s.state}">${ico}</div>
+      ${!isLast?`<div class="tl-line ${s.state==='done'?'done':''}"></div>`:''}
+    </div>
+    <div class="tl-body">
+      <div class="tl-title ${s.state==='pending'?'pending':''}">${s.title}</div>
+      <div class="tl-detail">${s.detail}</div>
+      ${s.time?`<div class="tl-time">${s.time}</div>`:''}
+    </div>
+  </div>`;
+});
+
+// Wishlist
+const WISHES=[
+  {title:'Power Systems Engineering',sub:'4th Yr · Engineering',spine:'#1B5E20',avail:'Available',cls:'wa-yes'},
+  {title:'Pharmacology – Katzung',sub:'3rd Yr · Medical',spine:'#E65100',avail:'Requested',cls:'wa-soon'},
+  {title:'Indian Contract Act',sub:'1st Yr · Law',spine:'#4A148C',avail:'Unavailable',cls:'wa-no'},
+];
+const wl=document.getElementById('wishList');
+WISHES.forEach(w=>{
+  wl.innerHTML+=`<div class="wish-item">
+    <div class="wish-spine" style="background:${w.spine}22;border-left:3px solid ${w.spine}">📚</div>
+    <div class="wish-info">
+      <div class="wish-title">${w.title}</div>
+      <div class="wish-sub">${w.sub}</div>
+    </div>
+    <span class="wish-avail ${w.cls}">${w.avail}</span>
+    <button class="wish-req ${w.avail==='Available'?'':'dis'}" onclick="${w.avail==='Available'?`showToast('📩 Request submitted for ${w.title}!')`:''}">
+      ${w.avail==='Available'?'Request':'Notify Me'}
+    </button>
+  </div>`;
+});
+
+// Badges
+const BADGES=[
+  {ico:'📚',name:'First Book',lock:'Earned',earned:true},
+  {ico:'🤝',name:'Donor',lock:'Earned',earned:true},
+  {ico:'⭐',name:'100 Points',lock:'Earned',earned:true},
+  {ico:'🔄',name:'Returner',lock:'Return a book',earned:false},
+  {ico:'🏆',name:'Top 10',lock:'Reach rank 10',earned:false},
+  {ico:'📖',name:'Bookworm',lock:'5 books',earned:false},
+  {ico:'💫',name:'Ambassador',lock:'Refer 3 friends',earned:false},
+  {ico:'🌟',name:'Legend',lock:'500 points',earned:false},
+];
+const bg=document.getElementById('badgeGrid');
+BADGES.forEach(b=>{
+  bg.innerHTML+=`<div class="badge-item ${b.earned?'earned':''}">
+    <div class="bi-ico">${b.ico}</div>
+    <div class="bi-name">${b.name}</div>
+    <div class="bi-lock">${b.earned?'✅ Earned':b.lock}</div>
+  </div>`;
+});
+
+// Condition selector
+function selCond(el){
+  el.closest('.cond-row').querySelectorAll('.cond-pick').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+// Donate handler
+function handleDonate(){
+  const t=document.getElementById('donateTitle').value.trim();
+  if(!t){showToast('⚠️ Please enter the book title.');return;}
+  showToast(`🎉 "${t}" donated! +30 points added to your account.`);
+  document.getElementById('donateTitle').value='';
+}
+
+// Toast
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),4000);
+}
+</script>
+</body>
+</html>

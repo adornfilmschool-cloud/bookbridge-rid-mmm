@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Us – BookBridge RID MMM</title>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#C8960C;--gold-l:#F0C040;--gold-p:#FEF9E7;
+    --blue:#003F87;--dark:#00245A;--teal:#0D7377;
+    --ink:#0F1923;--cream:#FAF7F2;--parch:#F3EDE0;
+    --white:#FFFFFF;--soft:#6B7A8D;--border:#E5DDD0;
+    --green:#1B7A3E;--green-bg:#EAF5EF;
+    --red:#B92B2B;--red-bg:#FDEAEA;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Manrope',sans-serif;background:var(--cream);color:var(--ink);}
+
+  nav{position:fixed;top:0;width:100%;z-index:200;
+    background:rgba(0,36,90,0.97);backdrop-filter:blur(12px);
+    border-bottom:2px solid var(--gold);height:64px;
+    display:flex;align-items:center;padding:0 48px;}
+  .nw{width:32px;height:32px;background:var(--gold);border-radius:50%;
+    position:relative;flex-shrink:0;animation:sp 20s linear infinite;margin-right:12px;}
+  .nw::before{content:'';position:absolute;width:11px;height:11px;
+    background:var(--dark);border-radius:50%;
+    top:50%;left:50%;transform:translate(-50%,-50%);}
+  @keyframes sp{to{transform:rotate(360deg);}}
+  .nb{font-family:'Spectral',serif;font-size:1.2rem;font-weight:700;
+    color:var(--white);text-decoration:none;margin-right:auto;}
+  .nb em{color:var(--gold-l);font-style:normal;}
+  .nl{display:flex;gap:6px;list-style:none;}
+  .nl a{color:rgba(255,255,255,0.7);text-decoration:none;font-size:0.78rem;
+    font-weight:500;letter-spacing:0.6px;text-transform:uppercase;
+    padding:6px 11px;border-radius:5px;transition:all 0.2s;}
+  .nl a:hover{color:var(--gold-l);}
+  .nl a.act{color:var(--gold-l);}
+  .ncta{background:var(--gold)!important;color:var(--dark)!important;font-weight:700!important;margin-left:8px;}
+
+  /* HERO */
+  .hero{
+    background:linear-gradient(140deg,var(--dark) 0%,#004A99 60%,var(--teal) 100%);
+    padding:140px 48px 80px;position:relative;overflow:hidden;
+  }
+  .hero::before{content:'';position:absolute;inset:0;
+    background:radial-gradient(ellipse at 70% 50%,rgba(200,150,12,0.15) 0%,transparent 55%),
+      radial-gradient(ellipse at 20% 30%,rgba(13,115,119,0.2) 0%,transparent 45%);}
+  .hero::after{content:'';position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);
+    background-size:40px 40px;}
+  .hi{max-width:1100px;margin:0 auto;position:relative;z-index:1;
+    display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+  .hl .eye{font-size:0.7rem;font-weight:700;letter-spacing:2px;
+    text-transform:uppercase;color:var(--gold-l);margin-bottom:12px;}
+  .hl h1{font-family:'Spectral',serif;font-size:clamp(2.2rem,4.5vw,3.5rem);
+    font-weight:700;color:var(--white);line-height:1.1;margin-bottom:14px;}
+  .hl h1 em{color:var(--gold-l);font-style:italic;}
+  .hl p{font-size:0.95rem;color:rgba(255,255,255,0.6);line-height:1.75;
+    font-weight:300;max-width:420px;}
+  .hr{display:flex;flex-direction:column;gap:14px;}
+  .hc{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);
+    border-radius:12px;padding:18px 20px;display:flex;gap:14px;align-items:center;
+    transition:background 0.2s;cursor:default;}
+  .hc:hover{background:rgba(255,255,255,0.13);}
+  .hc-ico{font-size:1.5rem;flex-shrink:0;}
+  .hc-title{font-size:0.85rem;font-weight:700;color:var(--white);margin-bottom:3px;}
+  .hc-val{font-size:0.8rem;color:rgba(255,255,255,0.6);}
+
+  /* MAIN CONTENT */
+  .main{max-width:1100px;margin:0 auto;padding:70px 48px;
+    display:grid;grid-template-columns:1fr 400px;gap:48px;align-items:start;}
+
+  /* FORM */
+  .form-panel{background:var(--white);border-radius:16px;
+    border:1.5px solid var(--border);overflow:hidden;
+    box-shadow:0 4px 24px rgba(0,0,0,0.07);}
+  .fp-header{padding:24px 28px;
+    background:linear-gradient(135deg,var(--dark),var(--blue));
+    border-bottom:1px solid rgba(255,255,255,0.1);}
+  .fp-title{font-family:'Spectral',serif;font-size:1.4rem;font-weight:700;
+    color:var(--white);margin-bottom:4px;}
+  .fp-sub{font-size:0.8rem;color:rgba(255,255,255,0.6);}
+  .fp-body{padding:28px;}
+  .fg{display:flex;flex-direction:column;gap:5px;margin-bottom:18px;}
+  .fl2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .fg label{font-size:0.7rem;font-weight:700;color:var(--soft);
+    text-transform:uppercase;letter-spacing:0.7px;}
+  .fg label .req{color:var(--red);}
+  .fg input,.fg select,.fg textarea{
+    padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;
+    font-family:'Manrope',sans-serif;font-size:0.88rem;color:var(--ink);
+    background:#FAFAF8;outline:none;transition:border-color 0.2s;}
+  .fg input:focus,.fg select:focus,.fg textarea:focus{
+    border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,63,135,0.08);background:var(--white);}
+  .fg input::placeholder,.fg textarea::placeholder{color:var(--soft);}
+  .fg select{appearance:none;cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236B7A8D' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 10px center;
+    padding-right:28px;background-color:#FAFAF8;}
+  .fg textarea{resize:vertical;min-height:110px;}
+  .submit-btn{width:100%;padding:13px;
+    background:linear-gradient(135deg,var(--dark),var(--blue));
+    color:var(--white);border:none;border-radius:9px;
+    font-family:'Manrope',sans-serif;font-size:0.92rem;font-weight:700;
+    cursor:pointer;transition:all 0.2s;
+    display:flex;align-items:center;justify-content:center;gap:8px;}
+  .submit-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,36,90,0.3);}
+
+  /* SUCCESS */
+  .success-msg{
+    display:none;text-align:center;padding:40px 28px;
+    animation:fu 0.4s ease;
+  }
+  @keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .sm-ico{font-size:3rem;margin-bottom:14px;}
+  .sm-title{font-family:'Spectral',serif;font-size:1.5rem;font-weight:700;
+    color:var(--dark);margin-bottom:8px;}
+  .sm-desc{font-size:0.88rem;color:var(--soft);line-height:1.6;}
+
+  /* RIGHT COLUMN */
+  .right-col{display:flex;flex-direction:column;gap:20px;}
+
+  .info-card{background:var(--white);border-radius:12px;
+    border:1.5px solid var(--border);overflow:hidden;
+    box-shadow:0 2px 12px rgba(0,0,0,0.05);}
+  .ic-header{padding:16px 20px;border-bottom:1px solid var(--border);
+    font-family:'Spectral',serif;font-size:1rem;font-weight:700;
+    color:var(--ink);display:flex;align-items:center;gap:8px;}
+  .ic-body{padding:0;}
+  .ic-item{display:flex;align-items:flex-start;gap:14px;
+    padding:14px 20px;border-bottom:1px solid #F0EBE3;
+    transition:background 0.18s;}
+  .ic-item:last-child{border-bottom:none;}
+  .ic-item:hover{background:#FAFAF7;}
+  .ii-ico{font-size:1.2rem;flex-shrink:0;margin-top:2px;}
+  .ii-label{font-size:0.72rem;font-weight:700;color:var(--soft);
+    text-transform:uppercase;letter-spacing:0.6px;margin-bottom:3px;}
+  .ii-val{font-size:0.85rem;font-weight:600;color:var(--ink);}
+  .ii-sub{font-size:0.72rem;color:var(--soft);margin-top:1px;}
+
+  /* Team contacts */
+  .team-contact{display:flex;flex-direction:column;gap:0;}
+  .tc-item{display:flex;align-items:center;gap:12px;
+    padding:13px 20px;border-bottom:1px solid #F0EBE3;
+    transition:background 0.18s;}
+  .tc-item:last-child{border-bottom:none;}
+  .tc-item:hover{background:#FAFAF7;}
+  .tc-av{width:40px;height:40px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:0.9rem;font-weight:800;color:var(--white);flex-shrink:0;}
+  .tc-info{flex:1;}
+  .tc-name{font-size:0.83rem;font-weight:700;color:var(--ink);}
+  .tc-role{font-size:0.68rem;color:var(--soft);margin-top:1px;}
+  .tc-reach{font-size:0.7rem;font-weight:700;padding:3px 9px;
+    border-radius:100px;background:#EBF2FF;color:var(--blue);
+    white-space:nowrap;}
+
+  /* Map placeholder */
+  .map-card{background:var(--white);border-radius:12px;
+    border:1.5px solid var(--border);overflow:hidden;
+    box-shadow:0 2px 12px rgba(0,0,0,0.05);}
+  .map-img{
+    height:180px;
+    background:linear-gradient(135deg,var(--dark) 0%,var(--blue) 50%,var(--teal) 100%);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;
+  }
+  .map-img::before{content:'';position:absolute;inset:0;
+    background-image:radial-gradient(rgba(255,255,255,0.05) 1px,transparent 1px);
+    background-size:20px 20px;}
+  .map-pin{font-size:3rem;position:relative;z-index:1;animation:bounce 2s ease-in-out infinite;}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .map-footer{padding:14px 18px;}
+  .mf-title{font-size:0.85rem;font-weight:700;color:var(--ink);margin-bottom:3px;}
+  .mf-addr{font-size:0.75rem;color:var(--soft);line-height:1.5;}
+
+  footer{background:var(--dark);border-top:2px solid var(--gold);
+    padding:28px 48px;display:flex;justify-content:space-between;
+    align-items:center;flex-wrap:wrap;gap:14px;}
+  .ftb{font-family:'Spectral',serif;font-size:1rem;font-weight:700;color:var(--white);}
+  .ftb em{color:var(--gold-l);font-style:normal;}
+  .ftl{display:flex;gap:18px;list-style:none;flex-wrap:wrap;}
+  .ftl a{font-size:0.75rem;color:rgba(255,255,255,0.5);text-decoration:none;transition:color 0.2s;}
+  .ftl a:hover{color:var(--gold-l);}
+  .ftc{font-size:0.7rem;color:rgba(255,255,255,0.3);}
+
+  @media(max-width:900px){
+    .hi,.main{grid-template-columns:1fr;gap:32px;}
+    nav{padding:0 16px;} .nl{display:none;}
+    .hero{padding:100px 20px 60px;}
+    .main{padding:40px 20px;}
+    footer{padding:20px;}
+    .fl2{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="nw"></div>
+  <a href="bookbridge-landing.html" class="nb">Book<em>Bridge</em> RID MMM</a>
+  <ul class="nl">
+    <li><a href="bookbridge-landing.html">Home</a></li>
+    <li><a href="bookbridge-about.html">About</a></li>
+    <li><a href="bookbridge-faq.html">FAQ</a></li>
+    <li><a href="#" class="act">Contact</a></li>
+    <li><a href="bookbridge-login.html" class="ncta">Login</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="hi">
+    <div class="hl">
+      <div class="eye">Get In Touch · BookBridge RID MMM</div>
+      <h1>We're Here<br>to <em>Help.</em></h1>
+      <p>Whether you have a question, want to join as a coordinator, or need support — reach out. Our team responds within 24 hours.</p>
+    </div>
+    <div class="hr">
+      <div class="hc"><div class="hc-ico">📧</div><div><div class="hc-title">Email Us</div><div class="hc-val">bookbridge@rcbhelcity.org</div></div></div>
+      <div class="hc"><div class="hc-ico">📱</div><div><div class="hc-title">WhatsApp</div><div class="hc-val">+91 98765 43210 (Rtn. Manikandan)</div></div></div>
+      <div class="hc"><div class="hc-ico">📍</div><div><div class="hc-title">Club Address</div><div class="hc-val">RC BHEL City, BHEL Township, Trichy – 620014</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- CONTACT FORM -->
+  <div class="form-panel">
+    <div class="fp-header">
+      <div class="fp-title">Send us a Message 📨</div>
+      <div class="fp-sub">We'll get back to you within 24 hours</div>
+    </div>
+    <div class="fp-body" id="formBody">
+      <div class="fl2">
+        <div class="fg">
+          <label>Your Name <span class="req">*</span></label>
+          <input type="text" id="cName" placeholder="Full name">
+        </div>
+        <div class="fg">
+          <label>Mobile Number <span class="req">*</span></label>
+          <input type="tel" placeholder="+91 XXXXX XXXXX">
+        </div>
+      </div>
+      <div class="fg">
+        <label>Email Address</label>
+        <input type="email" placeholder="your@email.com">
+      </div>
+      <div class="fg">
+        <label>I am a… <span class="req">*</span></label>
+        <select>
+          <option value="">Select your role</option>
+          <option>Student</option>
+          <option>Rotaract Member / Coordinator</option>
+          <option>Rotary Member</option>
+          <option>College Faculty</option>
+          <option>Courier Partner</option>
+          <option>Media / Press</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Subject <span class="req">*</span></label>
+        <select>
+          <option value="">Select topic</option>
+          <option>Book Request Help</option>
+          <option>Donation Query</option>
+          <option>Rotaract Coordinator Onboarding</option>
+          <option>Courier Partnership</option>
+          <option>Technical Issue</option>
+          <option>General Enquiry</option>
+          <option>Media & Press</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Your Message <span class="req">*</span></label>
+        <textarea id="cMsg" placeholder="Tell us how we can help…"></textarea>
+      </div>
+      <button class="submit-btn" onclick="handleContact()">
+        📨 Send Message
+      </button>
+    </div>
+    <div class="success-msg" id="successMsg">
+      <div class="sm-ico">✅</div>
+      <div class="sm-title">Message Sent!</div>
+      <p class="sm-desc">Thank you for reaching out. Rtn. Manikandan or our team will respond within 24 hours via WhatsApp or email.</p>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-col">
+
+    <!-- Key contacts -->
+    <div class="info-card">
+      <div class="ic-header">👥 Key Contacts</div>
+      <div class="team-contact">
+        <div class="tc-item">
+          <div class="tc-av" style="background:linear-gradient(135deg,#6B1E3A,#C0456E)">M</div>
+          <div class="tc-info">
+            <div class="tc-name">Rtn. Manikandan</div>
+            <div class="tc-role">Secretary & BookBridge Founder · RC BHEL City</div>
+          </div>
+          <span class="tc-reach">Secretary</span>
+        </div>
+        <div class="tc-item">
+          <div class="tc-av" style="background:linear-gradient(135deg,#003F87,#1565C0)">S</div>
+          <div class="tc-info">
+            <div class="tc-name">Rtn. Saminathan</div>
+            <div class="tc-role">President · RC BHEL City Tiruchirapalli</div>
+          </div>
+          <span class="tc-reach">President</span>
+        </div>
+        <div class="tc-item">
+          <div class="tc-av" style="background:linear-gradient(135deg,#C8960C,#F0C040)">H</div>
+          <div class="tc-info">
+            <div class="tc-name">Rtn. Harish</div>
+            <div class="tc-role">DRR · RID MMM 2026–27</div>
+          </div>
+          <span class="tc-reach" style="background:#FEF9E7;color:#7A5C00">DRR</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact info -->
+    <div class="info-card">
+      <div class="ic-header">📋 Contact Details</div>
+      <div class="ic-body">
+        <div class="ic-item">
+          <div class="ii-ico">📧</div>
+          <div>
+            <div class="ii-label">Email</div>
+            <div class="ii-val">bookbridge@rcbhelcity.org</div>
+            <div class="ii-sub">For general queries & partnerships</div>
+          </div>
+        </div>
+        <div class="ic-item">
+          <div class="ii-ico">📱</div>
+          <div>
+            <div class="ii-label">WhatsApp</div>
+            <div class="ii-val">+91 98765 43210</div>
+            <div class="ii-sub">Mon–Sat · 9 AM – 7 PM</div>
+          </div>
+        </div>
+        <div class="ic-item">
+          <div class="ii-ico">🌐</div>
+          <div>
+            <div class="ii-label">District Office</div>
+            <div class="ii-val">RID MMM District Office</div>
+            <div class="ii-sub">Trichy, Tamil Nadu</div>
+          </div>
+        </div>
+        <div class="ic-item">
+          <div class="ii-ico">⏰</div>
+          <div>
+            <div class="ii-label">Response Time</div>
+            <div class="ii-val">Within 24 hours</div>
+            <div class="ii-sub">Weekdays · Urgent queries via WhatsApp</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map -->
+    <div class="map-card">
+      <div class="map-img">
+        <div class="map-pin">📍</div>
+      </div>
+      <div class="map-footer">
+        <div class="mf-title">RC BHEL City, Tiruchirapalli</div>
+        <div class="mf-addr">BHEL Township, Tiruchirapalli – 620 014<br>Tamil Nadu, India · RID MMM</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="ftb">Book<em>Bridge</em> RID MMM</div>
+  <ul class="ftl">
+    <li><a href="bookbridge-landing.html">Home</a></li>
+    <li><a href="bookbridge-about.html">About</a></li>
+    <li><a href="bookbridge-faq.html">FAQ</a></li>
+    <li><a href="bookbridge-search.html">Find Books</a></li>
+    <li><a href="bookbridge-login.html">Login</a></li>
+  </ul>
+  <div class="ftc">RC BHEL City Tiruchirapalli · Service Above Self 🔵</div>
+</footer>
+
+<script>
+function handleContact(){
+  const n=document.getElementById('cName').value.trim();
+  const m=document.getElementById('cMsg').value.trim();
+  if(!n||!m){alert('Please fill in your name and message.');return;}
+  document.getElementById('formBody').style.display='none';
+  document.getElementById('successMsg').style.display='block';
+}
+</script>
+</body>
+</html>

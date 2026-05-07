@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Analytics – BookBridge RID MMM</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#C8960C;--gold-l:#F0C040;--gold-p:#FEF9E7;
+    --blue:#003F87;--dark:#00245A;--ink:#0F1923;
+    --sidebar:#080F1E;--sw:255px;
+    --snow:#F5F7FF;--white:#FFFFFF;--soft:#6B7A9D;--border:#E0E5F0;
+    --green:#1B7A3E;--green-bg:#EAF5EF;
+    --orange:#B84F00;--orange-bg:#FFF0E0;
+    --red:#B92B2B;--red-bg:#FDEAEA;
+    --violet:#5C35CC;--violet-bg:#F0EEFF;
+    --sh:0 2px 16px rgba(8,15,30,0.08);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Space Grotesk',sans-serif;background:var(--snow);color:var(--ink);min-height:100vh;display:flex;}
+
+  /* SIDEBAR */
+  .sidebar{width:var(--sw);min-height:100vh;background:var(--sidebar);
+    position:fixed;left:0;top:0;bottom:0;display:flex;flex-direction:column;z-index:200;}
+  .sb-brand{padding:20px 18px 14px;border-bottom:1px solid rgba(255,255,255,0.05);
+    display:flex;align-items:center;gap:10px;}
+  .sbw{width:32px;height:32px;background:var(--gold);border-radius:50%;
+    position:relative;flex-shrink:0;animation:rot 20s linear infinite;}
+  .sbw::before{content:'';position:absolute;width:11px;height:11px;
+    background:var(--sidebar);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);}
+  @keyframes rot{to{transform:rotate(360deg);}}
+  .sbn{font-family:'DM Serif Display',serif;font-size:1rem;font-weight:400;color:var(--white);}
+  .sbn em{color:var(--gold-l);font-style:normal;}
+  .sbs{font-size:0.58rem;color:rgba(255,255,255,0.25);letter-spacing:1.2px;text-transform:uppercase;margin-top:1px;}
+
+  .adm-chip{margin:12px 12px 4px;background:linear-gradient(135deg,rgba(92,53,204,0.3),rgba(92,53,204,0.15));
+    border:1px solid rgba(92,53,204,0.4);border-radius:9px;padding:11px 13px;
+    display:flex;align-items:center;gap:9px;}
+  .ac-av{width:36px;height:36px;border-radius:50%;
+    background:linear-gradient(135deg,var(--violet),#4025A0);
+    display:flex;align-items:center;justify-content:center;
+    font-size:0.9rem;flex-shrink:0;border:2px solid rgba(92,53,204,0.4);}
+  .ac-name{font-size:0.82rem;font-weight:700;color:var(--white);}
+  .ac-role{font-size:0.62rem;color:rgba(92,53,204,0.9);margin-top:2px;text-transform:uppercase;letter-spacing:0.6px;
+    background:rgba(92,53,204,0.2);padding:1px 6px;border-radius:3px;display:inline-block;}
+
+  .sb-nav{flex:1;padding:10px;overflow-y:auto;}
+  .sb-sec{font-size:0.58rem;font-weight:700;color:rgba(255,255,255,0.18);
+    text-transform:uppercase;letter-spacing:1.5px;padding:11px 11px 4px;}
+  .sb-item{display:flex;align-items:center;gap:9px;padding:8px 12px;
+    border-radius:7px;cursor:pointer;transition:all 0.18s;margin-bottom:1px;text-decoration:none;}
+  .sb-item:hover{background:rgba(255,255,255,0.06);}
+  .sb-item.active{background:rgba(92,53,204,0.35);border-left:3px solid #7C5CE8;}
+  .sb-ico{font-size:0.88rem;width:17px;text-align:center;flex-shrink:0;}
+  .sb-lbl{font-size:0.8rem;font-weight:600;color:rgba(255,255,255,0.58);}
+  .sb-item.active .sb-lbl{color:var(--white);}
+  .sb-pill{margin-left:auto;font-size:0.58rem;font-weight:800;
+    padding:2px 6px;border-radius:100px;background:var(--violet);color:var(--white);}
+  .sb-foot{padding:12px;border-top:1px solid rgba(255,255,255,0.05);}
+  .sb-out{width:100%;padding:8px;background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.07);border-radius:7px;
+    color:rgba(255,255,255,0.45);font-family:'Space Grotesk',sans-serif;
+    font-size:0.76rem;font-weight:600;cursor:pointer;transition:all 0.18s;
+    display:flex;align-items:center;justify-content:center;gap:6px;}
+  .sb-out:hover{background:rgba(255,255,255,0.1);color:var(--white);}
+
+  /* MAIN */
+  .main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;}
+  .topbar{position:sticky;top:0;z-index:100;height:62px;background:var(--white);
+    border-bottom:1px solid var(--border);display:flex;align-items:center;
+    padding:0 28px;gap:14px;box-shadow:0 1px 5px rgba(8,15,30,0.05);}
+  .tb-title{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--ink);}
+  .tb-sub{font-size:0.72rem;color:var(--soft);margin-top:1px;}
+  .tb-space{flex:1;}
+  .tb-search{display:flex;align-items:center;background:var(--snow);
+    border:1.5px solid var(--border);border-radius:8px;overflow:hidden;transition:border-color 0.2s;}
+  .tb-search:focus-within{border-color:var(--violet);}
+  .tb-search input{padding:7px 12px;border:none;background:transparent;
+    font-family:'Space Grotesk',sans-serif;font-size:0.82rem;color:var(--ink);outline:none;width:180px;}
+  .tb-search span{padding:0 10px;color:var(--soft);}
+  .tb-export{padding:7px 16px;background:var(--violet);color:var(--white);
+    border:none;border-radius:7px;font-family:'Space Grotesk',sans-serif;
+    font-size:0.8rem;font-weight:700;cursor:pointer;transition:all 0.18s;
+    display:flex;align-items:center;gap:6px;}
+  .tb-export:hover{background:#4A2AB0;}
+  .tb-date{font-size:0.72rem;color:var(--soft);background:var(--snow);
+    padding:5px 10px;border-radius:6px;border:1px solid var(--border);white-space:nowrap;}
+
+  /* CONTENT */
+  .content{padding:24px 28px;flex:1;}
+
+  /* DATE FILTER */
+  .date-bar{display:flex;gap:8px;align-items:center;margin-bottom:20px;flex-wrap:wrap;}
+  .df-btn{padding:6px 14px;border-radius:100px;border:1.5px solid var(--border);
+    background:var(--white);font-family:'Space Grotesk',sans-serif;
+    font-size:0.75rem;font-weight:600;color:var(--soft);cursor:pointer;transition:all 0.18s;}
+  .df-btn:hover{border-color:var(--violet);color:var(--violet);}
+  .df-btn.active{background:var(--violet);border-color:var(--violet);color:var(--white);}
+  .df-space{flex:1;}
+  .df-range{display:flex;gap:8px;align-items:center;}
+  .df-range input{padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;
+    font-family:'Space Grotesk',sans-serif;font-size:0.75rem;color:var(--ink);
+    background:var(--white);outline:none;transition:border-color 0.18s;}
+  .df-range input:focus{border-color:var(--violet);}
+
+  /* KPI */
+  .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;}
+  .kpi{background:var(--white);border-radius:11px;border:1.5px solid var(--border);
+    padding:16px 18px;box-shadow:var(--sh);position:relative;overflow:hidden;
+    transition:transform 0.2s;animation:rise 0.4s ease both;}
+  .kpi:hover{transform:translateY(-2px);}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .kpi:nth-child(1){animation-delay:.04s}
+  .kpi:nth-child(2){animation-delay:.08s}
+  .kpi:nth-child(3){animation-delay:.12s}
+  .kpi:nth-child(4){animation-delay:.16s}
+  .kpi:nth-child(5){animation-delay:.20s}
+  .kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;}
+  .kpi.v::after{background:var(--violet);}
+  .kpi.b::after{background:var(--blue);}
+  .kpi.g::after{background:var(--green);}
+  .kpi.go::after{background:var(--gold);}
+  .kpi.r::after{background:var(--red);}
+  .kpi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+  .kpi-ico{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;}
+  .kpi-ico.v{background:var(--violet-bg);}
+  .kpi-ico.b{background:#EBF2FF;}
+  .kpi-ico.g{background:var(--green-bg);}
+  .kpi-ico.go{background:var(--gold-p);}
+  .kpi-ico.r{background:var(--red-bg);}
+  .kpi-trend{font-size:0.66rem;font-weight:700;padding:2px 7px;border-radius:5px;}
+  .up{background:var(--green-bg);color:var(--green);}
+  .dn{background:var(--red-bg);color:var(--red);}
+  .kpi-n{font-family:'DM Serif Display',serif;font-size:1.9rem;color:var(--ink);line-height:1;margin-bottom:2px;}
+  .kpi-l{font-size:0.72rem;color:var(--soft);font-weight:600;}
+
+  /* CHARTS AREA */
+  .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .chart-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px;}
+
+  .panel{background:var(--white);border-radius:11px;border:1.5px solid var(--border);box-shadow:var(--sh);overflow:hidden;}
+  .ph{padding:14px 18px;border-bottom:1px solid var(--border);
+    display:flex;justify-content:space-between;align-items:center;}
+  .pt{font-size:0.88rem;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:7px;}
+  .pa{font-size:0.7rem;font-weight:700;color:var(--violet);background:var(--violet-bg);
+    padding:3px 10px;border-radius:5px;cursor:pointer;border:none;
+    font-family:'Space Grotesk',sans-serif;transition:all 0.18s;text-decoration:none;}
+  .pa:hover{background:var(--violet);color:var(--white);}
+
+  /* BAR CHART (CSS) */
+  .bar-chart{padding:16px 18px 8px;}
+  .bc-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .bc-label{font-size:0.72rem;font-weight:600;color:var(--soft);width:70px;flex-shrink:0;text-align:right;}
+  .bc-bar-wrap{flex:1;background:#F0F2F8;border-radius:4px;height:20px;overflow:hidden;position:relative;}
+  .bc-bar{height:100%;border-radius:4px;transition:width 1.2s cubic-bezier(0.4,0,0.2,1);position:relative;}
+  .bc-bar::after{content:attr(data-val);position:absolute;right:8px;top:50%;
+    transform:translateY(-50%);font-size:0.65rem;font-weight:800;color:var(--white);}
+  .bc-val{font-size:0.72rem;font-weight:800;color:var(--ink);width:36px;flex-shrink:0;}
+
+  /* DONUT */
+  .donut-wrap{display:flex;align-items:center;justify-content:center;gap:20px;padding:16px;}
+  .donut{width:110px;height:110px;border-radius:50%;flex-shrink:0;
+    background:conic-gradient(var(--green) 0% 54%,var(--gold) 54% 73%,var(--red) 73% 84%,#C8D0E0 84% 100%);
+    display:flex;align-items:center;justify-content:center;position:relative;}
+  .donut::before{content:'';position:absolute;width:72px;height:72px;
+    background:var(--white);border-radius:50%;}
+  .dc{position:relative;z-index:1;text-align:center;}
+  .dc-n{font-family:'DM Serif Display',serif;font-size:1.2rem;color:var(--ink);}
+  .dc-l{font-size:0.55rem;color:var(--soft);text-transform:uppercase;letter-spacing:0.5px;}
+  .dleg{display:flex;flex-direction:column;gap:7px;}
+  .dl-item{display:flex;align-items:center;gap:7px;font-size:0.73rem;color:var(--soft);}
+  .dl-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0;}
+  .dl-v{margin-left:auto;font-weight:800;color:var(--ink);}
+
+  /* TREND LINE (CSS bars simulating line) */
+  .trend-chart{padding:14px 18px;}
+  .tc-months{display:flex;gap:4px;align-items:flex-end;height:100px;margin-bottom:8px;}
+  .tc-bar{flex:1;border-radius:3px 3px 0 0;position:relative;cursor:pointer;
+    transition:opacity 0.2s;min-width:0;}
+  .tc-bar:hover{opacity:0.8;}
+  .tc-bar::after{content:attr(data-n);position:absolute;top:-18px;left:50%;
+    transform:translateX(-50%);font-size:0.6rem;font-weight:800;color:var(--violet);
+    opacity:0;transition:opacity 0.18s;white-space:nowrap;}
+  .tc-bar:hover::after{opacity:1;}
+  .tc-labels{display:flex;gap:4px;}
+  .tc-lbl{flex:1;text-align:center;font-size:0.58rem;color:var(--soft);min-width:0;}
+
+  /* TOP TABLE */
+  .top-table{width:100%;border-collapse:collapse;}
+  .top-table th{font-size:0.63rem;font-weight:700;text-transform:uppercase;
+    letter-spacing:0.8px;color:var(--soft);text-align:left;
+    padding:8px 14px;background:#F8F9FE;border-bottom:1px solid var(--border);}
+  .top-table td{padding:10px 14px;font-size:0.79rem;color:#3A4060;
+    border-bottom:1px solid #EEF1FA;vertical-align:middle;}
+  .top-table tr:last-child td{border-bottom:none;}
+  .top-table tr:hover td{background:#F8F9FE;}
+  .rank-badge{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--soft);}
+  .rank-badge.top{color:var(--gold);}
+  .prog-cell{display:flex;align-items:center;gap:8px;}
+  .prog-bar{height:5px;flex:1;background:var(--border);border-radius:3px;overflow:hidden;}
+  .prog-fill{height:100%;border-radius:3px;}
+  .prog-num{font-size:0.72rem;font-weight:800;color:var(--ink);white-space:nowrap;}
+
+  /* ALERTS */
+  .alert-list{padding:0;}
+  .al-item{display:flex;align-items:flex-start;gap:11px;
+    padding:11px 16px;border-bottom:1px solid #EEF1FA;transition:background 0.18s;}
+  .al-item:last-child{border-bottom:none;}
+  .al-item:hover{background:#F8F9FE;}
+  .al-ico{font-size:1rem;flex-shrink:0;margin-top:1px;}
+  .al-text{font-size:0.79rem;color:#3A4060;line-height:1.45;flex:1;}
+  .al-text strong{color:var(--ink);}
+  .al-time{font-size:0.66rem;color:var(--soft);white-space:nowrap;}
+  .al-badge{font-size:0.6rem;font-weight:800;padding:2px 7px;border-radius:4px;
+    text-transform:uppercase;letter-spacing:0.3px;margin-top:3px;display:inline-block;}
+  .ab-hi{background:var(--red-bg);color:var(--red);}
+  .ab-mi{background:var(--gold-p);color:#7A5C00;}
+  .ab-lo{background:var(--green-bg);color:var(--green);}
+
+  footer{background:var(--sidebar);border-top:2px solid var(--gold);
+    padding:22px 28px;display:flex;justify-content:space-between;align-items:center;
+    flex-wrap:wrap;gap:12px;margin-left:var(--sw);}
+  .fb{font-family:'DM Serif Display',serif;font-size:0.95rem;color:var(--white);}
+  .fb em{color:var(--gold-l);font-style:normal;}
+  .fc{font-size:0.68rem;color:rgba(255,255,255,0.3);}
+
+  @media(max-width:1100px){
+    .kpi-grid{grid-template-columns:repeat(3,1fr);}
+    .charts-row,.chart-3{grid-template-columns:1fr;}
+  }
+  @media(max-width:860px){
+    .sidebar{display:none;} .main{margin-left:0;}
+    footer{margin-left:0;}
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sbw"></div>
+    <div>
+      <div class="sbn">Book<em>Bridge</em></div>
+      <div class="sbs">RID MMM · Admin Portal</div>
+    </div>
+  </div>
+  <div class="adm-chip">
+    <div class="ac-av">👑</div>
+    <div>
+      <div class="ac-name">Super Admin</div>
+      <div class="ac-role">RC BHEL City · Full Access</div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec">Analytics</div>
+    <a class="sb-item active" href="#"><span class="sb-ico">📊</span><span class="sb-lbl">Overview</span></a>
+    <a class="sb-item" href="#"><span class="sb-ico">📚</span><span class="sb-lbl">Books Analytics</span></a>
+    <a class="sb-item" href="#"><span class="sb-ico">🎓</span><span class="sb-lbl">Student Reports</span></a>
+    <a class="sb-item" href="#"><span class="sb-ico">📦</span><span class="sb-lbl">Courier Reports</span></a>
+    <a class="sb-item" href="#"><span class="sb-ico">🏆</span><span class="sb-lbl">Club Rankings</span></a>
+    <div class="sb-sec">Management</div>
+    <a class="sb-item" href="#"><span class="sb-ico">👥</span><span class="sb-lbl">Users</span><span class="sb-pill">1,247</span></a>
+    <a class="sb-item" href="#"><span class="sb-ico">🤝</span><span class="sb-lbl">Rotaract Clubs</span></a>
+    <a class="sb-item" href="#"><span class="sb-ico">🚨</span><span class="sb-lbl">System Alerts</span><span class="sb-pill">3</span></a>
+    <div class="sb-sec">Export</div>
+    <a class="sb-item" href="#"><span class="sb-ico">📄</span><span class="sb-lbl">District Report</span></a>
+    <a class="sb-item" href="#"><span class="sb-ico">📧</span><span class="sb-lbl">Email Reports</span></a>
+    <a class="sb-item" href="#"><span class="sb-ico">⚙️</span><span class="sb-lbl">Settings</span></a>
+  </nav>
+  <div class="sb-foot">
+    <button class="sb-out">🚪 Sign Out</button>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div>
+      <div class="tb-title">Admin Analytics</div>
+      <div class="tb-sub">BookBridge RID MMM · Full District Overview</div>
+    </div>
+    <div class="tb-space"></div>
+    <div class="tb-search"><span>🔍</span><input type="text" placeholder="Search districts, clubs…"></div>
+    <button class="tb-export" onclick="alert('📊 Exporting district report…')">📊 Export PDF</button>
+    <div class="tb-date" id="tbDate"></div>
+  </header>
+
+  <div class="content">
+
+    <!-- Date filter -->
+    <div class="date-bar">
+      <button class="df-btn active" onclick="setDF(this)">Today</button>
+      <button class="df-btn" onclick="setDF(this)">This Week</button>
+      <button class="df-btn active" onclick="setDF(this)">This Month</button>
+      <button class="df-btn" onclick="setDF(this)">This Year</button>
+      <div class="df-space"></div>
+      <div class="df-range">
+        <input type="date" value="2026-05-01">
+        <span style="color:var(--soft);font-size:0.8rem">→</span>
+        <input type="date" value="2026-05-07">
+      </div>
+    </div>
+
+    <!-- KPI -->
+    <div class="kpi-grid">
+      <div class="kpi v">
+        <div class="kpi-top"><div class="kpi-ico v">📚</div><span class="kpi-trend up">↑ 12%</span></div>
+        <div class="kpi-n" id="k1">0</div><div class="kpi-l">Total Books Listed</div>
+      </div>
+      <div class="kpi b">
+        <div class="kpi-top"><div class="kpi-ico b">✅</div><span class="kpi-trend up">↑ 8%</span></div>
+        <div class="kpi-n" id="k2">0</div><div class="kpi-l">Books Distributed</div>
+      </div>
+      <div class="kpi g">
+        <div class="kpi-top"><div class="kpi-ico g">🎓</div><span class="kpi-trend up">↑ 23%</span></div>
+        <div class="kpi-n" id="k3">0</div><div class="kpi-l">Students Registered</div>
+      </div>
+      <div class="kpi go">
+        <div class="kpi-top"><div class="kpi-ico go">🤝</div><span class="kpi-trend up">↑ 5</span></div>
+        <div class="kpi-n" id="k4">0</div><div class="kpi-l">Active Rotaract Clubs</div>
+      </div>
+      <div class="kpi r">
+        <div class="kpi-top"><div class="kpi-ico r">🚚</div><span class="kpi-trend dn">3 pending</span></div>
+        <div class="kpi-n" id="k5">0</div><div class="kpi-l">Courier Deliveries</div>
+      </div>
+    </div>
+
+    <!-- Charts row 1 -->
+    <div class="charts-row">
+
+      <!-- Monthly trend -->
+      <div class="panel">
+        <div class="ph"><div class="pt">📈 Monthly Book Distributions</div><a class="pa">Full Report</a></div>
+        <div class="trend-chart">
+          <div class="tc-months" id="trendBars"></div>
+          <div class="tc-labels" id="trendLabels"></div>
+        </div>
+      </div>
+
+      <!-- Book status donut -->
+      <div class="panel">
+        <div class="ph"><div class="pt">📊 Book Status Distribution</div></div>
+        <div class="donut-wrap">
+          <div class="donut"><div class="dc"><div class="dc-n">342</div><div class="dc-l">Total</div></div></div>
+          <div class="dleg">
+            <div class="dl-item"><div class="dl-dot" style="background:var(--green)"></div>Available<span class="dl-v">185</span></div>
+            <div class="dl-item"><div class="dl-dot" style="background:var(--gold)"></div>Requested<span class="dl-v">61</span></div>
+            <div class="dl-item"><div class="dl-dot" style="background:var(--red)"></div>In Transit<span class="dl-v">38</span></div>
+            <div class="dl-item"><div class="dl-dot" style="background:#C8D0E0"></div>Returned<span class="dl-v">58</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts row 2 -->
+    <div class="chart-3">
+
+      <!-- Top districts -->
+      <div class="panel">
+        <div class="ph"><div class="pt">🗺️ District Activity</div><a class="pa">All</a></div>
+        <div class="bar-chart" id="distBars"></div>
+      </div>
+
+      <!-- Top subjects -->
+      <div class="panel">
+        <div class="ph"><div class="pt">📖 Top Subjects</div></div>
+        <div class="bar-chart" id="subjBars"></div>
+      </div>
+
+      <!-- Courier performance -->
+      <div class="panel">
+        <div class="ph"><div class="pt">📦 Courier Performance</div></div>
+        <div class="bar-chart" id="courBars"></div>
+      </div>
+
+    </div>
+
+    <!-- Bottom row -->
+    <div class="charts-row">
+
+      <!-- Top clubs table -->
+      <div class="panel">
+        <div class="ph"><div class="pt">🏆 Top Donating Clubs (RID MMM)</div><a class="pa">Export</a></div>
+        <div style="overflow-x:auto">
+          <table class="top-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Club</th><th>District</th><th>Books</th><th>Progress</th>
+              </tr>
+            </thead>
+            <tbody id="clubTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Alerts -->
+      <div class="panel">
+        <div class="ph"><div class="pt">🚨 System Alerts</div><span style="background:var(--red-bg);color:var(--red);font-size:0.65rem;padding:2px 8px;border-radius:100px;font-weight:800">3 Active</span></div>
+        <div class="alert-list" id="alertList"></div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="fb">Book<em>Bridge</em> RID MMM · Admin Portal</div>
+  <div class="fc">RC BHEL City Tiruchirapalli · Restricted Access · 2026–27</div>
+</footer>
+
+<script>
+// Date
+document.getElementById('tbDate').textContent=
+  new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+// Counters
+function cnt(id,t,d){
+  setTimeout(()=>{
+    let n=0;const el=document.getElementById(id);
+    const s=Math.ceil(t/50);
+    const ti=setInterval(()=>{n=Math.min(n+s,t);el.textContent=n.toLocaleString();if(n>=t)clearInterval(ti);},18);
+  },d);
+}
+cnt('k1',342,200);cnt('k2',184,300);cnt('k3',1247,400);cnt('k4',50,500);cnt('k5',73,600);
+
+// Date filter
+function setDF(btn){
+  document.querySelectorAll('.df-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// Trend bars
+const months=['Nov','Dec','Jan','Feb','Mar','Apr','May'];
+const vals=[12,18,24,31,38,52,68];
+const maxV=Math.max(...vals);
+const tb=document.getElementById('trendBars');
+const tl=document.getElementById('trendLabels');
+months.forEach((m,i)=>{
+  const pct=(vals[i]/maxV)*100;
+  const col=i===vals.length-1?'var(--violet)':'#B0B8D8';
+  const bar=document.createElement('div');
+  bar.className='tc-bar';
+  bar.style.cssText=`height:0%;background:${col};transition:height 1.2s ${i*0.1}s ease;`;
+  bar.setAttribute('data-n',vals[i]+' books');
+  tb.appendChild(bar);
+  setTimeout(()=>{ bar.style.height=pct+'%'; },100);
+
+  const lbl=document.createElement('div');
+  lbl.className='tc-lbl';lbl.textContent=m;tl.appendChild(lbl);
+});
+
+// District bars
+const dists=[
+  {name:'Trichy',val:89,color:'#003F87'},
+  {name:'Madurai',val:62,color:'#5C35CC'},
+  {name:'Karur',val:48,color:'#1B7A3E'},
+  {name:'Dindigul',val:38,color:'#C8960C'},
+  {name:'Theni',val:22,color:'#0D7377'},
+  {name:'Pudukkottai',val:18,color:'#B84F00'},
+];
+const db=document.getElementById('distBars');
+dists.forEach(d=>{
+  const pct=Math.round((d.val/89)*100);
+  db.innerHTML+=`<div class="bc-row">
+    <div class="bc-label">${d.name}</div>
+    <div class="bc-bar-wrap"><div class="bc-bar" style="width:0%;background:${d.color};transition:width 1.3s ease;" data-val="${d.val}"></div></div>
+    <div class="bc-val">${d.val}</div>
+  </div>`;
+});
+setTimeout(()=>{
+  document.querySelectorAll('#distBars .bc-bar').forEach((b,i)=>{
+    const val=parseInt(b.getAttribute('data-val'));
+    b.style.width=Math.round((val/89)*100)+'%';
+  });
+},200);
+
+// Subject bars
+const subjs=[
+  {name:'Engineering',val:142,color:'#003F87'},
+  {name:'Medical',val:68,color:'#B92B2B'},
+  {name:'School',val:54,color:'#1B7A3E'},
+  {name:'Commerce',val:42,color:'#C8960C'},
+  {name:'Arts & Sci',val:28,color:'#5C35CC'},
+  {name:'Law',val:8,color:'#0D7377'},
+];
+const sb=document.getElementById('subjBars');
+subjs.forEach(s=>{
+  sb.innerHTML+=`<div class="bc-row">
+    <div class="bc-label">${s.name}</div>
+    <div class="bc-bar-wrap"><div class="bc-bar" style="width:0%;background:${s.color};transition:width 1.3s ease;" data-val="${s.val}"></div></div>
+    <div class="bc-val">${s.val}</div>
+  </div>`;
+});
+setTimeout(()=>{
+  document.querySelectorAll('#subjBars .bc-bar').forEach(b=>{
+    const val=parseInt(b.getAttribute('data-val'));
+    b.style.width=Math.round((val/142)*100)+'%';
+  });
+},300);
+
+// Courier bars
+const cours=[
+  {name:'ST Courier',val:38,color:'#003F87'},
+  {name:'Professional',val:24,color:'#5C35CC'},
+  {name:'Rotaract',val:11,color:'#1B7A3E'},
+];
+const cb=document.getElementById('courBars');
+cours.forEach(c=>{
+  cb.innerHTML+=`<div class="bc-row">
+    <div class="bc-label">${c.name}</div>
+    <div class="bc-bar-wrap"><div class="bc-bar" style="width:0%;background:${c.color};transition:width 1.3s ease;" data-val="${c.val}"></div></div>
+    <div class="bc-val">${c.val}</div>
+  </div>`;
+});
+setTimeout(()=>{
+  document.querySelectorAll('#courBars .bc-bar').forEach(b=>{
+    const val=parseInt(b.getAttribute('data-val'));
+    b.style.width=Math.round((val/38)*100)+'%';
+  });
+},400);
+
+// Club table
+const clubs=[
+  {rank:1,name:'NIT Trichy Rotaract',dist:'Trichy',books:48,pct:96,col:'#003F87'},
+  {rank:2,name:'Anna Univ RC Madurai',dist:'Madurai',books:35,pct:70,col:'#5C35CC'},
+  {rank:3,name:'PSNA College RC',dist:'Dindigul',books:27,pct:54,col:'#1B7A3E'},
+  {rank:4,name:'Holy Cross RC',dist:'Trichy',books:22,pct:44,col:'#C8960C'},
+  {rank:5,name:'Bharathidasan Engg RC',dist:'Trichy',books:19,pct:38,col:'#0D7377'},
+  {rank:6,name:'Karur Business RC',dist:'Karur',books:16,pct:32,col:'#B84F00'},
+];
+const ct=document.getElementById('clubTable');
+clubs.forEach(c=>{
+  ct.innerHTML+=`<tr>
+    <td><span class="rank-badge ${c.rank<=3?'top':''}">${c.rank<=1?'🥇':c.rank===2?'🥈':c.rank===3?'🥉':'#'+c.rank}</span></td>
+    <td style="font-weight:700;color:var(--ink)">${c.name}</td>
+    <td style="font-size:0.75rem">${c.dist}</td>
+    <td style="font-weight:800;color:var(--violet)">${c.books}</td>
+    <td><div class="prog-cell">
+      <div class="prog-bar"><div class="prog-fill" style="width:${c.pct}%;background:${c.col}"></div></div>
+      <div class="prog-num">${c.pct}%</div>
+    </div></td>
+  </tr>`;
+});
+
+// Alerts
+const alerts=[
+  {ico:'🚨',text:'<strong>3 books overdue</strong> — Students have not returned books past the 90-day deadline in Trichy.',time:'Just now',badge:'ab-hi',bdg:'High Priority'},
+  {ico:'⚠️',text:'<strong>NIT Trichy RC</strong> has 12 books awaiting DRR approval — oldest request is 4 days old.',time:'2 hrs ago',badge:'ab-mi',bdg:'Medium'},
+  {ico:'📦',text:'<strong>BB-2831</strong> courier awaiting pickup for 6 hours — contact ST Courier immediately.',time:'5 hrs ago',badge:'ab-mi',bdg:'Medium'},
+  {ico:'✅',text:'<strong>Madurai district</strong> reached Phase 1 target of 50 books distributed. Congratulations!',time:'Today 9 AM',badge:'ab-lo',bdg:'Info'},
+  {ico:'📊',text:'Monthly district report auto-generated and emailed to DRR Harish and President Saminathan.',time:'Yesterday',badge:'ab-lo',bdg:'Info'},
+];
+const al=document.getElementById('alertList');
+alerts.forEach(a=>{
+  al.innerHTML+=`<div class="al-item">
+    <div class="al-ico">${a.ico}</div>
+    <div>
+      <div class="al-text">${a.text}</div>
+      <span class="al-badge ${a.badge}">${a.bdg}</span>
+    </div>
+    <div class="al-time">${a.time}</div>
+  </div>`;
+});
+</script>
+</body>
+</html>

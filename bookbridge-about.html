@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us – BookBridge RID MMM</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C8960C;
+    --gold-light: #F0C040;
+    --gold-pale: #FEF9E7;
+    --blue: #003F87;
+    --dark: #00245A;
+    --ink: #0F1923;
+    --cream: #FAF7F2;
+    --parchment: #F3EDE0;
+    --white: #FFFFFF;
+    --soft: #7A8090;
+    --border: #E5DDD0;
+    --green: #1B7A3E;
+    --red: #B92B2B;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top:0; width:100%; z-index:200;
+    background: rgba(0,36,90,0.97);
+    backdrop-filter: blur(12px);
+    border-bottom: 2px solid var(--gold);
+    height: 64px;
+    display: flex; align-items: center;
+    padding: 0 48px; gap: 0;
+  }
+  .nav-wheel {
+    width: 34px; height: 34px; background: var(--gold);
+    border-radius: 50%; position: relative; flex-shrink:0;
+    animation: wspin 20s linear infinite; margin-right: 12px;
+  }
+  .nav-wheel::before {
+    content:''; position:absolute; width:12px; height:12px;
+    background: var(--dark); border-radius:50%;
+    top:50%; left:50%; transform:translate(-50%,-50%);
+  }
+  @keyframes wspin { to{transform:rotate(360deg);} }
+  .nav-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 700; color: var(--white);
+    text-decoration: none; margin-right: auto;
+  }
+  .nav-brand em { color: var(--gold-light); font-style:normal; }
+  .nav-links { display:flex; gap:6px; list-style:none; }
+  .nav-links a {
+    color: rgba(255,255,255,0.7); text-decoration:none;
+    font-size: 0.78rem; font-weight: 500;
+    letter-spacing: 0.8px; text-transform: uppercase;
+    padding: 6px 12px; border-radius: 5px;
+    transition: all 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold-light); background: rgba(255,255,255,0.06); }
+  .nav-links a.active { color: var(--gold-light); }
+  .nav-cta {
+    background: var(--gold) !important;
+    color: var(--dark) !important;
+    font-weight: 700 !important;
+    margin-left: 8px;
+  }
+  .nav-cta:hover { background: var(--gold-light) !important; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    background: var(--dark);
+    display: flex; align-items: center;
+    padding-top: 64px;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset:0;
+    background:
+      radial-gradient(ellipse at 10% 50%, rgba(200,150,12,0.15) 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 20%, rgba(0,63,135,0.3) 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 80%, rgba(200,150,12,0.08) 0%, transparent 45%);
+  }
+  .hero-grid {
+    position: absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .hero-inner {
+    position: relative; z-index:2;
+    max-width: 1200px; margin: 0 auto; padding: 80px 48px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .hero-left {}
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(200,150,12,0.12); border: 1px solid rgba(200,150,12,0.3);
+    border-radius: 100px; padding: 6px 16px; margin-bottom: 28px;
+    animation: fadeup 0.7s ease both;
+  }
+  .hero-eyebrow span { font-size: 0.7rem; font-weight: 600; color: var(--gold-light); text-transform: uppercase; letter-spacing: 1.2px; }
+  .hero-eyebrow-dot { width:6px; height:6px; background:var(--gold-light); border-radius:50%; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.6)} }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 5vw, 5rem); font-weight: 700;
+    color: var(--white); line-height: 1.05; margin-bottom: 24px;
+    animation: fadeup 0.7s 0.1s ease both;
+  }
+  .hero-title .accent { color: var(--gold-light); display: block; font-style: italic; }
+  .hero-title .underline-gold {
+    position: relative; display: inline-block;
+  }
+  .hero-title .underline-gold::after {
+    content:''; position:absolute; bottom:-4px; left:0; right:0;
+    height:3px; background: var(--gold); border-radius:2px;
+    transform:scaleX(0); animation: grow 0.8s 1s ease forwards;
+  }
+  @keyframes grow { to{transform:scaleX(1);} }
+
+  .hero-desc {
+    font-size: 1.05rem; color: rgba(255,255,255,0.65);
+    line-height: 1.8; font-weight: 300;
+    max-width: 480px; margin-bottom: 36px;
+    animation: fadeup 0.7s 0.2s ease both;
+  }
+  .hero-btns {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    animation: fadeup 0.7s 0.3s ease both;
+  }
+  .btn-gold {
+    background: var(--gold); color: var(--dark);
+    padding: 12px 28px; border-radius: 6px;
+    font-weight: 700; font-size: 0.88rem;
+    text-decoration: none; letter-spacing: 0.3px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 18px rgba(200,150,12,0.35);
+  }
+  .btn-gold:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .btn-outline {
+    border: 1.5px solid rgba(255,255,255,0.3); color: var(--white);
+    padding: 12px 28px; border-radius: 6px;
+    font-weight: 500; font-size: 0.88rem;
+    text-decoration: none; transition: all 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--gold-light); color: var(--gold-light); }
+
+  @keyframes fadeup { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+
+  /* Hero right — Story card */
+  .hero-right { animation: fadeup 0.7s 0.2s ease both; }
+  .story-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px; padding: 36px;
+    backdrop-filter: blur(8px);
+    position: relative; overflow: hidden;
+  }
+  .story-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+  }
+  .sc-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 4rem; color: var(--gold); line-height:1;
+    margin-bottom: -20px; opacity: 0.4;
+  }
+  .sc-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem; color: rgba(255,255,255,0.85);
+    line-height: 1.7; font-style: italic; margin-bottom: 20px;
+  }
+  .sc-divider { height:1px; background: rgba(255,255,255,0.1); margin-bottom: 20px; }
+  .sc-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+  .sc-stat-n {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; font-weight: 700; color: var(--gold-light); line-height:1;
+  }
+  .sc-stat-l { font-size: 0.68rem; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.8px; margin-top: 3px; }
+
+  /* ── SECTION BASE ── */
+  .section { padding: 100px 48px; max-width: 1200px; margin: 0 auto; }
+  .eyebrow {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .sec-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3rem); font-weight: 700;
+    color: var(--dark); line-height: 1.15; margin-bottom: 16px;
+  }
+  .sec-title em { color: var(--gold); font-style: italic; }
+  .gold-rule { width: 52px; height: 3px; background: var(--gold); border-radius: 2px; margin-bottom: 28px; }
+  .sec-body {
+    font-size: 1.02rem; color: #3A4A5C;
+    line-height: 1.85; font-weight: 300; max-width: 660px;
+  }
+
+  /* ── STORY SECTION ── */
+  .story-section {
+    background: var(--parchment);
+    padding: 100px 0;
+  }
+  .story-inner {
+    max-width: 1200px; margin: 0 auto; padding: 0 48px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start;
+  }
+  .story-timeline { position: relative; }
+  .tl-item {
+    display: flex; gap: 20px; margin-bottom: 36px; position: relative;
+  }
+  .tl-left { display: flex; flex-direction: column; align-items: center; }
+  .tl-dot {
+    width: 44px; height: 44px; border-radius: 50%; flex-shrink:0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; border: 2px solid var(--border);
+    background: var(--white); transition: all 0.3s;
+  }
+  .tl-item:hover .tl-dot { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(200,150,12,0.15); }
+  .tl-line { width: 2px; flex:1; background: var(--border); margin: 6px auto; min-height: 30px; }
+  .tl-item:last-child .tl-line { display: none; }
+  .tl-body { padding-bottom: 4px; }
+  .tl-year {
+    font-size: 0.7rem; font-weight: 700; color: var(--gold);
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;
+  }
+  .tl-title { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 700; color: var(--dark); margin-bottom: 6px; }
+  .tl-text { font-size: 0.88rem; color: var(--soft); line-height: 1.65; }
+
+  /* ── VALUES ── */
+  .values-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 24px;
+    margin-top: 40px;
+  }
+  .value-card {
+    background: var(--white); border-radius: 14px;
+    border: 1.5px solid var(--border);
+    padding: 32px 26px;
+    transition: all 0.25s; cursor: default;
+    position: relative; overflow: hidden;
+  }
+  .value-card::after {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+    background: var(--gold); transform: scaleX(0);
+    transition: transform 0.3s; border-radius: 0 0 14px 14px;
+  }
+  .value-card:hover { transform: translateY(-5px); box-shadow: 0 12px 36px rgba(0,0,0,0.1); }
+  .value-card:hover::after { transform: scaleX(1); }
+  .vc-ico { font-size: 2.2rem; margin-bottom: 14px; }
+  .vc-title { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+  .vc-text { font-size: 0.85rem; color: var(--soft); line-height: 1.7; }
+
+  /* ── PATRON SECTION ── */
+  .patron-section {
+    background: linear-gradient(150deg, var(--dark) 0%, var(--blue) 60%, #1565C0 100%);
+    padding: 100px 48px; position: relative; overflow: hidden;
+  }
+  .patron-section::before {
+    content:''; position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 15% 50%, rgba(200,150,12,0.18) 0%, transparent 55%),
+      radial-gradient(circle at 85% 30%, rgba(200,150,12,0.08) 0%, transparent 45%);
+  }
+  .patron-section::after {
+    content:''; position:absolute; inset:0;
+    background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .patron-inner {
+    max-width: 1200px; margin: 0 auto;
+    position: relative; z-index:2;
+    display: grid; grid-template-columns: auto 1fr; gap: 60px; align-items: center;
+  }
+  .patron-emblem {
+    width: 180px; height: 180px; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(200,150,12,0.2), rgba(200,150,12,0.05));
+    border: 3px solid rgba(200,150,12,0.4);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 12px rgba(200,150,12,0.08),
+                0 0 0 24px rgba(200,150,12,0.04);
+    position: relative;
+  }
+  .patron-emblem-inner {
+    width: 140px; height: 140px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), #8B6000);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3.5rem;
+  }
+  .patron-text .eyebrow { color: var(--gold-light); }
+  .patron-text .sec-title { color: var(--white); font-size: clamp(1.8rem,3.5vw,2.8rem); }
+  .patron-text .gold-rule { background: var(--gold-light); }
+  .patron-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem; color: rgba(255,255,255,0.8);
+    font-style: italic; line-height: 1.7;
+    margin-bottom: 28px; border-left: 3px solid var(--gold);
+    padding-left: 20px;
+  }
+  .patron-badges {
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .pb {
+    background: rgba(200,150,12,0.15); border: 1px solid rgba(200,150,12,0.3);
+    color: var(--gold-light); font-size: 0.72rem; font-weight: 700;
+    padding: 5px 12px; border-radius: 100px; letter-spacing: 0.3px;
+  }
+
+  /* ── TEAM ── */
+  .team-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px; margin-top: 40px;
+  }
+  .team-card {
+    background: var(--white); border-radius: 14px;
+    border: 1.5px solid var(--border);
+    padding: 28px 22px; text-align: center;
+    transition: all 0.25s;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+  .team-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+  .tc-av {
+    width: 72px; height: 72px; border-radius: 50%;
+    margin: 0 auto 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; font-weight: 800;
+    color: var(--white); font-family: 'Cormorant Garamond', serif;
+    border: 3px solid transparent;
+  }
+  .tc-name { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 700; color: var(--dark); margin-bottom: 4px; }
+  .tc-role {
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.7px; padding: 3px 10px; border-radius: 100px;
+    display: inline-block; margin-bottom: 10px;
+  }
+  .tc-desc { font-size: 0.8rem; color: var(--soft); line-height: 1.6; }
+
+  /* ── MISSION STRIP ── */
+  .mission-strip {
+    background: var(--parchment);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 64px 48px;
+  }
+  .mission-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 40px;
+  }
+  .ms-card {
+    text-align: center; padding: 20px;
+    border-right: 1px solid var(--border);
+  }
+  .ms-card:last-child { border-right: none; }
+  .ms-ico { font-size: 2.5rem; margin-bottom: 14px; }
+  .ms-title { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+  .ms-text { font-size: 0.85rem; color: var(--soft); line-height: 1.7; }
+
+  /* ── IMPACT ── */
+  .impact-section { background: var(--white); padding: 100px 0; }
+  .impact-inner { max-width: 1200px; margin: 0 auto; padding: 0 48px; }
+  .impact-grid {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 2px; background: var(--border);
+    border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; margin-top: 40px;
+  }
+  .impact-card {
+    background: var(--white); padding: 36px 24px; text-align: center;
+    transition: background 0.2s;
+  }
+  .impact-card:hover { background: var(--cream); }
+  .ic-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem; font-weight: 700; color: var(--dark); line-height:1;
+    margin-bottom: 6px;
+  }
+  .ic-num span { color: var(--gold); }
+  .ic-label { font-size: 0.78rem; font-weight: 600; color: var(--soft); text-transform: uppercase; letter-spacing: 0.8px; }
+
+  /* ── CTA ── */
+  .cta-section {
+    padding: 100px 48px; text-align: center;
+    background: var(--cream);
+  }
+  .cta-box {
+    max-width: 680px; margin: 0 auto;
+    background: var(--dark); border-radius: 20px; padding: 60px 48px;
+    position: relative; overflow: hidden;
+  }
+  .cta-box::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(circle at 30% 30%, rgba(200,150,12,0.15) 0%, transparent 55%),
+                radial-gradient(circle at 70% 70%, rgba(0,63,135,0.2) 0%, transparent 55%);
+  }
+  .cta-box > * { position:relative; z-index:1; }
+  .cta-title { font-family: 'Cormorant Garamond', serif; font-size: 2.4rem; font-weight: 700; color: var(--white); line-height: 1.2; margin-bottom: 14px; }
+  .cta-title em { color: var(--gold-light); font-style: italic; }
+  .cta-desc { font-size: 0.95rem; color: rgba(255,255,255,0.6); line-height: 1.7; margin-bottom: 32px; font-weight: 300; }
+  .cta-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--dark); border-top: 2px solid var(--gold);
+    padding: 36px 48px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+  }
+  .ft-brand { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 700; color: var(--white); }
+  .ft-brand em { color: var(--gold-light); font-style: normal; }
+  .ft-links { display: flex; gap: 20px; list-style: none; flex-wrap: wrap; }
+  .ft-links a { font-size: 0.75rem; color: rgba(255,255,255,0.5); text-decoration: none; transition: color 0.2s; }
+  .ft-links a:hover { color: var(--gold-light); }
+  .ft-copy { font-size: 0.7rem; color: rgba(255,255,255,0.3); }
+
+  @media(max-width:900px){
+    .hero-inner, .story-inner, .patron-inner { grid-template-columns: 1fr; gap: 40px; }
+    .values-grid, .impact-grid { grid-template-columns: 1fr 1fr; }
+    .mission-inner { grid-template-columns: 1fr; }
+    .ms-card { border-right: none; border-bottom: 1px solid var(--border); }
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .section, .patron-section, .cta-section { padding: 60px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-wheel"></div>
+  <a href="bookbridge-landing.html" class="nav-brand">Book<em>Bridge</em> RID MMM</a>
+  <ul class="nav-links">
+    <li><a href="bookbridge-landing.html">Home</a></li>
+    <li><a href="bookbridge-search.html">Find Books</a></li>
+    <li><a href="bookbridge-index.html">All Pages</a></li>
+    <li><a href="#" class="active">About</a></li>
+    <li><a href="bookbridge-login.html" class="nav-cta">Login</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-eyebrow">
+        <div class="hero-eyebrow-dot"></div>
+        <span>Our Story · RC BHEL City Tiruchirapalli</span>
+      </div>
+      <h1 class="hero-title">
+        A Book Shared<br>
+        is a Life
+        <span class="accent underline-gold">Transformed.</span>
+      </h1>
+      <p class="hero-desc">
+        BookBridge RID MMM was born from a simple observation — used textbooks gather dust
+        while students across Tamil Nadu struggle to afford the same books.
+        We are the bridge between those two worlds.
+      </p>
+      <div class="hero-btns">
+        <a href="bookbridge-search.html" class="btn-gold">📚 Find a Book</a>
+        <a href="bookbridge-login.html" class="btn-outline">Join the Movement →</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="story-card">
+        <div class="sc-quote">"</div>
+        <p class="sc-text">
+          From a Panchayat school student in BHEL Colony, Trichy,
+          to Rotary International Vice President — this is what books and
+          service can do. BookBridge carries that spirit forward for
+          every student in RID MMM.
+        </p>
+        <div class="sc-divider"></div>
+        <div class="sc-stats">
+          <div>
+            <div class="sc-stat-n">183</div>
+            <div class="sc-stat-l">Rotary Clubs</div>
+          </div>
+          <div>
+            <div class="sc-stat-n">183+</div>
+            <div class="sc-stat-l">Rotaract Clubs</div>
+          </div>
+          <div>
+            <div class="sc-stat-n">11</div>
+            <div class="sc-stat-l">Districts</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MISSION STRIP -->
+<div class="mission-strip">
+  <div class="mission-inner">
+    <div class="ms-card">
+      <div class="ms-ico">🎯</div>
+      <div class="ms-title">Our Mission</div>
+      <div class="ms-text">To bridge the gap between students who have finished their textbooks and those who cannot afford to buy them — using technology and the Rotaract network.</div>
+    </div>
+    <div class="ms-card">
+      <div class="ms-ico">👁</div>
+      <div class="ms-title">Our Vision</div>
+      <div class="ms-text">A district where no student fails due to lack of books — where knowledge flows freely across 183 colleges, powered by the spirit of Service Above Self.</div>
+    </div>
+    <div class="ms-card">
+      <div class="ms-ico">💙</div>
+      <div class="ms-title">Our Promise</div>
+      <div class="ms-text">Every book donated will reach the student who needs it most. Every delivery tracked. Every return honoured. Transparent, fair and driven by genuine need.</div>
+    </div>
+  </div>
+</div>
+
+<!-- STORY TIMELINE -->
+<section class="story-section">
+  <div class="story-inner">
+    <div>
+      <div class="eyebrow">How It All Began</div>
+      <h2 class="sec-title">The Story Behind <em>BookBridge</em></h2>
+      <div class="gold-rule"></div>
+      <p class="sec-body">
+        For two years, Rtn. Manikandan, Secretary of RC BHEL City Tiruchirapalli, observed a painful paradox. College students were selling their used textbooks to scrap dealers for a few rupees — while other students just a few streets away were going without those very books.
+      </p>
+      <br>
+      <p class="sec-body">
+        The idea was simple: use Rotary's greatest asset — its people — to fix this. With 183 Rotaract clubs spread across every college in RID MMM, the network already existed. All it needed was a platform, a process, and the courage to begin.
+      </p>
+      <br>
+      <p class="sec-body">
+        In 2026, BookBridge was born — a digital platform backed by the Rotary Club of BHEL City, blessed by the patronage of Rtn. Er. M. Muruganandam, and powered by the energy of hundreds of Rotaractors across Tamil Nadu.
+      </p>
+    </div>
+
+    <div class="story-timeline">
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-dot">💡</div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-body">
+          <div class="tl-year">2024 — The Idea</div>
+          <div class="tl-title">A Problem Observed</div>
+          <div class="tl-text">Rtn. Manikandan notices used books being sold as scrap while students struggle. The seed of BookBridge is planted.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-dot">📐</div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-body">
+          <div class="tl-year">2025 — Planning</div>
+          <div class="tl-title">Blueprint & Network Design</div>
+          <div class="tl-text">Two years of planning — mapping the Rotaract network, designing the platform, building courier partnerships.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-dot">🚀</div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-body">
+          <div class="tl-year">May 2026 — Launch</div>
+          <div class="tl-title">BookBridge Goes Live</div>
+          <div class="tl-text">Platform launched under RC BHEL City, with DRR Harish leading district-wide coordination across 183 Rotaract clubs.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-dot">📦</div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-body">
+          <div class="tl-year">2026–27 — Growth</div>
+          <div class="tl-title">500 Books. 11 Districts.</div>
+          <div class="tl-text">Target: 500 books distributed. All 11 districts of RID MMM connected. Return cycle activated for long-term sustainability.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-dot">🌏</div>
+        </div>
+        <div class="tl-body">
+          <div class="tl-year">2027–28 — Scale</div>
+          <div class="tl-title">Tamil Nadu & Beyond</div>
+          <div class="tl-text">Replicating the BookBridge model across other Rotary districts in Tamil Nadu and eventually India.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- VALUES -->
+<section class="section">
+  <div class="eyebrow">What We Stand For</div>
+  <h2 class="sec-title">Our <em>Values</em></h2>
+  <div class="gold-rule"></div>
+  <div class="values-grid">
+    <div class="value-card">
+      <div class="vc-ico">⚖️</div>
+      <div class="vc-title">Fairness Over Speed</div>
+      <div class="vc-text">Books are allocated based on genuine need — not who clicked first. The DRR reviews every request to ensure the right book reaches the right student.</div>
+    </div>
+    <div class="value-card">
+      <div class="vc-ico">🔍</div>
+      <div class="vc-title">Full Transparency</div>
+      <div class="vc-text">Every book listed, every request made, every delivery tracked — openly. Students know exactly where their book is, at every step.</div>
+    </div>
+    <div class="value-card">
+      <div class="vc-ico">🔄</div>
+      <div class="vc-title">Pay It Forward</div>
+      <div class="vc-text">Every book returned is another student's opportunity. The return system is built into the platform, keeping the cycle alive for generations.</div>
+    </div>
+    <div class="value-card">
+      <div class="vc-ico">🤝</div>
+      <div class="vc-title">Community First</div>
+      <div class="vc-text">Rotaractors are the backbone. Every college has a coordinator, every delivery is a community act — not a commercial transaction.</div>
+    </div>
+    <div class="value-card">
+      <div class="vc-ico">📱</div>
+      <div class="vc-title">Technology for Good</div>
+      <div class="vc-text">A purpose-built digital platform — not an afterthought. From live courier tracking to gamified points, technology serves the mission.</div>
+    </div>
+    <div class="value-card">
+      <div class="vc-ico">🌱</div>
+      <div class="vc-title">Sustainability</div>
+      <div class="vc-text">Low cost, high impact. Designed to sustain itself through CSR partnerships, community goodwill and a self-renewing book cycle.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PATRON -->
+<section class="patron-section">
+  <div class="patron-inner">
+    <div class="patron-emblem">
+      <div class="patron-emblem-inner">🌐</div>
+    </div>
+    <div class="patron-text">
+      <div class="eyebrow">Our Patron & Inspiration</div>
+      <h2 class="sec-title">Rtn. Er. M. Muruganandam <em>(MMM)</em></h2>
+      <div class="gold-rule"></div>
+      <div class="patron-quote">
+        "I began as a Rotaractor at 16, in this very district. Every book I read opened a door. BookBridge is that open door — for every student in RID MMM."
+      </div>
+      <div class="patron-badges">
+        <span class="pb">Charter President · RC BHEL City</span>
+        <span class="pb">Past DG · RID MMM (2016–17)</span>
+        <span class="pb">RI Director · Zones 5 & 6 (2025–27)</span>
+        <span class="pb">RI Vice President (designate) 2026–27</span>
+        <span class="pb">Arch Klumph Society · USD $3.1L+</span>
+        <span class="pb">8 Guinness World Records</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="section">
+  <div class="eyebrow">The People Behind BookBridge</div>
+  <h2 class="sec-title">Our <em>Team</em></h2>
+  <div class="gold-rule"></div>
+  <p class="sec-body">Led by RC BHEL City and coordinated by DRR Harish across all 183 Rotaract clubs in RID MMM.</p>
+  <div class="team-grid">
+    <div class="team-card">
+      <div class="tc-av" style="background:linear-gradient(135deg,#003F87,#1565C0);border-color:#003F87">S</div>
+      <div class="tc-name">Rtn. Saminathan</div>
+      <span class="tc-role" style="background:#EBF2FF;color:#003F87">President</span>
+      <div class="tc-desc">RC BHEL City Tiruchirapalli · Club leadership & endorsement of BookBridge</div>
+    </div>
+    <div class="team-card">
+      <div class="tc-av" style="background:linear-gradient(135deg,#6B1E3A,#C0456E);border-color:#6B1E3A">M</div>
+      <div class="tc-name">Rtn. Manikandan</div>
+      <span class="tc-role" style="background:#FDF0F4;color:#6B1E3A">Secretary & Founder</span>
+      <div class="tc-desc">RC BHEL City · 2-year visionary behind BookBridge · Overall coordination</div>
+    </div>
+    <div class="team-card">
+      <div class="tc-av" style="background:linear-gradient(135deg,#C8960C,#F0C040);border-color:#C8960C">H</div>
+      <div class="tc-name">Rtn. Harish</div>
+      <span class="tc-role" style="background:#FEF9E7;color:#7A5C00">DRR · RID MMM</span>
+      <div class="tc-desc">District Rotaract Representative · Approval authority · 183 clubs coordination</div>
+    </div>
+    <div class="team-card">
+      <div class="tc-av" style="background:linear-gradient(135deg,#0D7377,#14BDCC);border-color:#0D7377">R</div>
+      <div class="tc-name">Rotaract Coordinators</div>
+      <span class="tc-role" style="background:#E6F7F8;color:#0D7377">183 Colleges</span>
+      <div class="tc-desc">One coordinator per college — collecting, listing, and dispatching books across RID MMM</div>
+    </div>
+    <div class="team-card">
+      <div class="tc-av" style="background:linear-gradient(135deg,#0277BD,#1565C0);border-color:#0277BD">📦</div>
+      <div class="tc-name">ST Courier Partners</div>
+      <span class="tc-role" style="background:#E1F5FE;color:#0277BD">Courier</span>
+      <div class="tc-desc">ST Courier & Professional Courier — delivering books free or at minimal cost as a CSR contribution</div>
+    </div>
+    <div class="team-card">
+      <div class="tc-av" style="background:linear-gradient(135deg,#1B7A3E,#43A047);border-color:#1B7A3E">🎓</div>
+      <div class="tc-name">Student Community</div>
+      <span class="tc-role" style="background:#EAF5EF;color:#1B7A3E">1,247+ Students</span>
+      <div class="tc-desc">The heart of BookBridge — donors, recipients, and advocates who keep the cycle alive</div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section class="impact-section">
+  <div class="impact-inner">
+    <div class="eyebrow">Our Impact (Year 1 Target)</div>
+    <h2 class="sec-title">Numbers That <em>Matter</em></h2>
+    <div class="gold-rule"></div>
+    <div class="impact-grid">
+      <div class="impact-card">
+        <div class="ic-num">500<span>+</span></div>
+        <div class="ic-label">Books to List</div>
+      </div>
+      <div class="impact-card">
+        <div class="ic-num">300<span>+</span></div>
+        <div class="ic-label">Books to Distribute</div>
+      </div>
+      <div class="impact-card">
+        <div class="ic-num">183</div>
+        <div class="ic-label">Rotaract Clubs</div>
+      </div>
+      <div class="impact-card">
+        <div class="ic-num">11</div>
+        <div class="ic-label">Districts Connected</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-box">
+    <div class="cta-title">Be Part of<br><em>Something Bigger.</em></div>
+    <p class="cta-desc">Whether you're a student with a book to share, a Rotaractor ready to coordinate, or simply someone who believes in education — BookBridge needs you.</p>
+    <div class="cta-btns">
+      <a href="bookbridge-login.html" class="btn-gold">🚀 Join BookBridge</a>
+      <a href="bookbridge-search.html" class="btn-outline">📚 Find a Book</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-brand">Book<em>Bridge</em> RID MMM</div>
+  <ul class="ft-links">
+    <li><a href="bookbridge-landing.html">Home</a></li>
+    <li><a href="bookbridge-search.html">Find Books</a></li>
+    <li><a href="bookbridge-index.html">All Pages</a></li>
+    <li><a href="bookbridge-login.html">Login</a></li>
+    <li><a href="bookbridge-student.html">Student</a></li>
+    <li><a href="bookbridge-drr-dashboard.html">DRR</a></li>
+  </ul>
+  <div class="ft-copy">RC BHEL City Tiruchirapalli · Service Above Self 🔵</div>
+</footer>
+
+</body>
+</html>

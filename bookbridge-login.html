@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login / Register – BookBridge RID MMM</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C8960C;
+    --gold-light: #F0C040;
+    --gold-pale: #FDF3D0;
+    --rotary-blue: #003F87;
+    --rotary-dark: #00245A;
+    --rotary-mid: #1056A8;
+    --cream: #FDF8F0;
+    --white: #FFFFFF;
+    --text-dark: #0F1923;
+    --text-mid: #3A4A5C;
+    --text-soft: #7E8FA0;
+    --border: #DDD8CE;
+    --border-focus: #003F87;
+    --green: #1B7A3E;
+    --green-bg: #EAF7EF;
+    --error: #C0392B;
+    --error-bg: #FDECEC;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--rotary-dark);
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ── LEFT PANEL ── */
+  .left-panel {
+    width: 42%;
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--rotary-dark) 0%, #00367A 50%, var(--rotary-mid) 100%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 48px 52px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  /* Animated background circles */
+  .lp-circle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .lp-c1 {
+    width: 420px; height: 420px;
+    background: radial-gradient(circle, rgba(200,150,12,0.18) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    animation: pulse-circle 6s ease-in-out infinite;
+  }
+  .lp-c2 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(0,91,170,0.3) 0%, transparent 70%);
+    bottom: -80px; left: -60px;
+    animation: pulse-circle 8s ease-in-out infinite reverse;
+  }
+  .lp-c3 {
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(200,150,12,0.1) 0%, transparent 70%);
+    top: 45%; left: 20%;
+    animation: pulse-circle 5s ease-in-out infinite 2s;
+  }
+  @keyframes pulse-circle {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.15); opacity: 0.7; }
+  }
+
+  /* Grid pattern overlay */
+  .lp-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .lp-top { position: relative; z-index: 2; }
+
+  .brand-mark {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 60px;
+  }
+  .brand-wheel {
+    width: 44px; height: 44px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    animation: spin-slow 18s linear infinite;
+    flex-shrink: 0;
+  }
+  .brand-wheel::before {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    background: var(--rotary-dark);
+    border-radius: 50%;
+  }
+  @keyframes spin-slow { to { transform: rotate(360deg); } }
+
+  .brand-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem; font-weight: 700;
+    color: var(--white);
+  }
+  .brand-name span { color: var(--gold-light); }
+  .brand-sub {
+    font-size: 0.7rem; color: rgba(255,255,255,0.45);
+    letter-spacing: 1.5px; text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .lp-headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 3.5vw, 3.2rem);
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 20px;
+  }
+  .lp-headline em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .lp-desc {
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.75;
+    font-weight: 300;
+    max-width: 340px;
+    margin-bottom: 48px;
+  }
+
+  /* Role pills on left */
+  .role-pills {
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .role-pill {
+    display: flex; align-items: center; gap: 14px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 14px 18px;
+    transition: all 0.3s; cursor: default;
+  }
+  .role-pill:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(200,150,12,0.4);
+    transform: translateX(4px);
+  }
+  .role-pill-icon {
+    font-size: 1.4rem; flex-shrink: 0;
+  }
+  .role-pill-text {}
+  .role-pill-name {
+    font-size: 0.88rem; font-weight: 600;
+    color: var(--white);
+  }
+  .role-pill-desc {
+    font-size: 0.72rem; color: rgba(255,255,255,0.5);
+    margin-top: 2px;
+  }
+
+  .lp-bottom { position: relative; z-index: 2; }
+  .lp-quote {
+    border-left: 3px solid var(--gold);
+    padding-left: 16px;
+  }
+  .lp-quote p {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.6;
+  }
+  .lp-quote cite {
+    font-size: 0.75rem;
+    color: var(--gold-light);
+    font-style: normal;
+    font-weight: 600;
+    display: block;
+    margin-top: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── RIGHT PANEL ── */
+  .right-panel {
+    flex: 1;
+    background: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 48px;
+    overflow-y: auto;
+  }
+
+  .form-container {
+    width: 100%;
+    max-width: 460px;
+  }
+
+  /* Tabs */
+  .auth-tabs {
+    display: flex;
+    background: var(--white);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border: 1.5px solid var(--border);
+  }
+  .auth-tab {
+    flex: 1; padding: 11px;
+    border-radius: 7px; border: none;
+    background: transparent;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.9rem; font-weight: 600;
+    color: var(--text-soft);
+    cursor: pointer; transition: all 0.25s;
+  }
+  .auth-tab.active {
+    background: var(--rotary-dark);
+    color: var(--white);
+    box-shadow: 0 2px 8px rgba(0,36,90,0.25);
+  }
+
+  /* Form header */
+  .form-header { margin-bottom: 28px; }
+  .form-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; font-weight: 700;
+    color: var(--text-dark); line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .form-subtitle {
+    font-size: 0.88rem; color: var(--text-soft);
+    font-weight: 400; line-height: 1.5;
+  }
+
+  /* Role selector (registration) */
+  .role-selector {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 24px;
+  }
+  .role-option {
+    border: 2px solid var(--border);
+    border-radius: 10px; padding: 14px 12px;
+    cursor: pointer; transition: all 0.2s;
+    text-align: center; background: var(--white);
+    position: relative;
+  }
+  .role-option:hover { border-color: var(--rotary-blue); }
+  .role-option.selected {
+    border-color: var(--rotary-blue);
+    background: rgba(0,63,135,0.04);
+  }
+  .role-option.selected::after {
+    content: '✓';
+    position: absolute; top: 8px; right: 10px;
+    width: 18px; height: 18px;
+    background: var(--rotary-blue); color: var(--white);
+    border-radius: 50%; font-size: 0.65rem;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+  .role-option-icon { font-size: 1.5rem; margin-bottom: 6px; }
+  .role-option-name {
+    font-size: 0.8rem; font-weight: 700;
+    color: var(--text-dark);
+  }
+  .role-option-hint {
+    font-size: 0.68rem; color: var(--text-soft);
+    margin-top: 3px; line-height: 1.4;
+  }
+
+  /* Form fields */
+  .form-section-label {
+    font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--text-soft); margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .field-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .field-group {
+    margin-bottom: 16px;
+  }
+  .field-label {
+    display: block;
+    font-size: 0.75rem; font-weight: 600;
+    color: var(--text-mid);
+    text-transform: uppercase; letter-spacing: 0.6px;
+    margin-bottom: 7px;
+  }
+  .field-label .req { color: var(--error); margin-left: 2px; }
+
+  .field-input, .field-select {
+    width: 100%; padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.92rem; color: var(--text-dark);
+    background: var(--white); outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field-input:focus, .field-select:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(0,63,135,0.08);
+  }
+  .field-input::placeholder { color: var(--text-soft); }
+  .field-input.error { border-color: var(--error); }
+  .field-input.success { border-color: var(--green); }
+
+  .field-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237E8FA0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+    cursor: pointer;
+  }
+
+  .password-wrap { position: relative; }
+  .password-toggle {
+    position: absolute; right: 12px; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    color: var(--text-soft); font-size: 1rem;
+    padding: 4px;
+    transition: color 0.2s;
+  }
+  .password-toggle:hover { color: var(--rotary-blue); }
+
+  .field-hint {
+    font-size: 0.72rem; color: var(--text-soft);
+    margin-top: 5px;
+  }
+  .field-error {
+    font-size: 0.72rem; color: var(--error);
+    margin-top: 5px; display: none;
+  }
+  .field-error.visible { display: block; }
+
+  /* Password strength */
+  .strength-bar {
+    height: 3px; border-radius: 2px;
+    background: var(--border); margin-top: 8px;
+    overflow: hidden;
+  }
+  .strength-fill {
+    height: 100%; border-radius: 2px;
+    transition: all 0.3s;
+    width: 0%;
+  }
+  .strength-label {
+    font-size: 0.7rem; margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* Divider */
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 20px 0;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px;
+    background: var(--border);
+  }
+  .divider span {
+    font-size: 0.75rem; color: var(--text-soft);
+    white-space: nowrap; font-weight: 500;
+  }
+
+  /* OTP section */
+  .otp-hint {
+    background: var(--gold-pale);
+    border: 1px solid rgba(200,150,12,0.3);
+    border-radius: 8px; padding: 12px 14px;
+    font-size: 0.8rem; color: #7A5C00;
+    display: flex; gap: 10px; align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .otp-hint-icon { flex-shrink: 0; font-size: 1rem; }
+
+  .otp-inputs {
+    display: flex; gap: 10px; justify-content: center;
+    margin-bottom: 16px;
+  }
+  .otp-box {
+    width: 50px; height: 56px;
+    border: 2px solid var(--border); border-radius: 10px;
+    text-align: center; font-size: 1.4rem; font-weight: 700;
+    font-family: 'Outfit', sans-serif;
+    color: var(--text-dark); background: var(--white);
+    outline: none; transition: all 0.2s;
+  }
+  .otp-box:focus {
+    border-color: var(--rotary-blue);
+    box-shadow: 0 0 0 3px rgba(0,63,135,0.1);
+  }
+
+  /* Checkbox */
+  .checkbox-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    margin-bottom: 20px;
+  }
+  .checkbox-input {
+    width: 18px; height: 18px; margin-top: 1px;
+    accent-color: var(--rotary-blue);
+    cursor: pointer; flex-shrink: 0;
+  }
+  .checkbox-label {
+    font-size: 0.82rem; color: var(--text-mid);
+    line-height: 1.5; cursor: pointer;
+  }
+  .checkbox-label a { color: var(--rotary-blue); text-decoration: none; font-weight: 600; }
+  .checkbox-label a:hover { text-decoration: underline; }
+
+  /* Submit button */
+  .submit-btn {
+    width: 100%; padding: 14px;
+    background: var(--rotary-dark); color: var(--white);
+    border: none; border-radius: 9px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all 0.25s;
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; letter-spacing: 0.3px;
+    position: relative; overflow: hidden;
+  }
+  .submit-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.07) 100%);
+    pointer-events: none;
+  }
+  .submit-btn:hover {
+    background: #001A45;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0,36,90,0.3);
+  }
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn.loading { pointer-events: none; opacity: 0.8; }
+
+  /* Loading spinner */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: var(--white);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  .submit-btn.loading .spinner { display: block; }
+  .submit-btn.loading .btn-text { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .switch-auth {
+    text-align: center; margin-top: 20px;
+    font-size: 0.85rem; color: var(--text-soft);
+  }
+  .switch-auth a {
+    color: var(--rotary-blue); font-weight: 700;
+    text-decoration: none; cursor: pointer;
+  }
+  .switch-auth a:hover { text-decoration: underline; }
+
+  /* Forgot password */
+  .forgot-link {
+    text-align: right; margin-top: -10px; margin-bottom: 18px;
+  }
+  .forgot-link a {
+    font-size: 0.78rem; color: var(--rotary-blue);
+    text-decoration: none; font-weight: 600;
+  }
+  .forgot-link a:hover { text-decoration: underline; }
+
+  /* Success state */
+  .success-screen {
+    display: none; text-align: center; padding: 20px 0;
+    animation: fade-up 0.4s ease;
+  }
+  .success-screen.visible { display: block; }
+  .success-icon {
+    width: 72px; height: 72px;
+    background: var(--green-bg); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 2rem;
+    animation: pop-in 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes pop-in {
+    from { transform: scale(0); }
+    to { transform: scale(1); }
+  }
+  .success-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem; font-weight: 700;
+    color: var(--text-dark); margin-bottom: 8px;
+  }
+  .success-desc {
+    font-size: 0.9rem; color: var(--text-soft);
+    line-height: 1.6; margin-bottom: 28px;
+  }
+  .success-redirect {
+    font-size: 0.8rem; color: var(--text-soft);
+    margin-top: 14px;
+  }
+
+  /* Form panels */
+  .form-panel { display: none; }
+  .form-panel.active { display: block; animation: fade-up 0.3s ease; }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Step indicator (registration) */
+  .steps-indicator {
+    display: flex; align-items: center; gap: 0;
+    margin-bottom: 28px;
+  }
+  .step-ind {
+    display: flex; align-items: center; gap: 6px; flex: 1;
+  }
+  .step-ind:last-child { flex: 0; }
+  .step-circle {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; font-weight: 700;
+    color: var(--text-soft); background: var(--white);
+    flex-shrink: 0; transition: all 0.3s;
+  }
+  .step-circle.active {
+    border-color: var(--rotary-blue);
+    background: var(--rotary-blue); color: var(--white);
+  }
+  .step-circle.done {
+    border-color: var(--green);
+    background: var(--green); color: var(--white);
+  }
+  .step-name {
+    font-size: 0.7rem; font-weight: 600;
+    color: var(--text-soft); white-space: nowrap;
+  }
+  .step-name.active { color: var(--rotary-blue); }
+  .step-line {
+    flex: 1; height: 2px; background: var(--border);
+    margin: 0 8px; transition: background 0.3s;
+  }
+  .step-line.done { background: var(--green); }
+
+  /* Dynamic fields */
+  .dynamic-fields { display: none; }
+  .dynamic-fields.visible { display: block; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .left-panel { display: none; }
+    .right-panel { padding: 32px 24px; }
+  }
+  @media (max-width: 480px) {
+    .role-selector { grid-template-columns: 1fr 1fr; }
+    .field-row { grid-template-columns: 1fr; }
+    .otp-box { width: 42px; height: 48px; font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+  <div class="lp-circle lp-c1"></div>
+  <div class="lp-circle lp-c2"></div>
+  <div class="lp-circle lp-c3"></div>
+  <div class="lp-grid"></div>
+
+  <div class="lp-top">
+    <div class="brand-mark">
+      <div class="brand-wheel"></div>
+      <div>
+        <div class="brand-name">Book<span>Bridge</span></div>
+        <div class="brand-sub">RID 3000 · Tamil Nadu</div>
+      </div>
+    </div>
+
+    <h1 class="lp-headline">
+      Every Book<br>
+      Finds Its<br>
+      <em>Next Reader.</em>
+    </h1>
+
+    <p class="lp-desc">
+      Join thousands of students, Rotaractors and district leaders
+      across 183 clubs in RID 3000 — sharing knowledge, reducing waste,
+      and bridging opportunity.
+    </p>
+
+    <div class="role-pills">
+      <div class="role-pill">
+        <div class="role-pill-icon">🎓</div>
+        <div class="role-pill-text">
+          <div class="role-pill-name">Student</div>
+          <div class="role-pill-desc">Donate or request textbooks</div>
+        </div>
+      </div>
+      <div class="role-pill">
+        <div class="role-pill-icon">🤝</div>
+        <div class="role-pill-text">
+          <div class="role-pill-name">Rotaract Coordinator</div>
+          <div class="role-pill-desc">Manage your college's book inventory</div>
+        </div>
+      </div>
+      <div class="role-pill">
+        <div class="role-pill-icon">⭐</div>
+        <div class="role-pill-text">
+          <div class="role-pill-name">DRR</div>
+          <div class="role-pill-desc">Oversee district-wide allocations</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp-bottom">
+    <div class="lp-quote">
+      <p>"Service Above Self — bringing knowledge to every student who needs it."</p>
+      <cite>BookBridge · Rotary International District 3000</cite>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+  <div class="form-container">
+
+    <!-- TABS -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Create Account</button>
+    </div>
+
+    <!-- ══ LOGIN PANEL ══ -->
+    <div class="form-panel active" id="panelLogin">
+      <div class="form-header">
+        <h2 class="form-title">Welcome back 👋</h2>
+        <p class="form-subtitle">Sign in to your BookBridge account to continue</p>
+      </div>
+
+      <!-- Role quick-select for login -->
+      <div class="role-selector" style="margin-bottom:24px;">
+        <div class="role-option selected" onclick="selectLoginRole(this,'student')">
+          <div class="role-option-icon">🎓</div>
+          <div class="role-option-name">Student</div>
+        </div>
+        <div class="role-option" onclick="selectLoginRole(this,'rotaract')">
+          <div class="role-option-icon">🤝</div>
+          <div class="role-option-name">Rotaract</div>
+        </div>
+        <div class="role-option" onclick="selectLoginRole(this,'drr')">
+          <div class="role-option-icon">⭐</div>
+          <div class="role-option-name">DRR</div>
+        </div>
+        <div class="role-option" onclick="selectLoginRole(this,'courier')">
+          <div class="role-option-icon">📦</div>
+          <div class="role-option-name">Courier</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Mobile Number / Email <span class="req">*</span></label>
+        <input type="text" class="field-input" id="loginId" placeholder="Enter mobile or email" oninput="validateLoginField(this)">
+        <div class="field-error" id="loginIdError">Please enter a valid mobile or email.</div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Password <span class="req">*</span></label>
+        <div class="password-wrap">
+          <input type="password" class="field-input" id="loginPwd" placeholder="Your password" oninput="clearErr('loginPwdError')">
+          <button class="password-toggle" onclick="togglePwd('loginPwd',this)" type="button">👁</button>
+        </div>
+        <div class="field-error" id="loginPwdError">Password cannot be empty.</div>
+      </div>
+
+      <div class="forgot-link"><a href="#" onclick="showForgot()">Forgot password?</a></div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" class="checkbox-input" id="rememberMe">
+        <label class="checkbox-label" for="rememberMe">Remember me on this device</label>
+      </div>
+
+      <button class="submit-btn" id="loginBtn" onclick="handleLogin()">
+        <span class="btn-text">Sign In →</span>
+        <div class="spinner"></div>
+      </button>
+
+      <div class="switch-auth">
+        New to BookBridge? <a onclick="switchTab('register')">Create an account</a>
+      </div>
+    </div>
+
+    <!-- ══ REGISTER PANEL ══ -->
+    <div class="form-panel" id="panelRegister">
+      <div class="form-header">
+        <h2 class="form-title">Join BookBridge 📚</h2>
+        <p class="form-subtitle">Create your account — it takes less than 2 minutes</p>
+      </div>
+
+      <!-- Step indicator -->
+      <div class="steps-indicator" id="stepsIndicator">
+        <div class="step-ind">
+          <div class="step-circle active" id="sc1">1</div>
+          <div class="step-name active" id="sn1">Role</div>
+        </div>
+        <div class="step-line" id="sl1"></div>
+        <div class="step-ind">
+          <div class="step-circle" id="sc2">2</div>
+          <div class="step-name" id="sn2">Details</div>
+        </div>
+        <div class="step-line" id="sl2"></div>
+        <div class="step-ind">
+          <div class="step-circle" id="sc3">3</div>
+          <div class="step-name" id="sn3">Verify</div>
+        </div>
+        <div class="step-line" id="sl3"></div>
+        <div class="step-ind" style="flex:0">
+          <div class="step-circle" id="sc4">4</div>
+          <div class="step-name" id="sn4">Done</div>
+        </div>
+      </div>
+
+      <!-- STEP 1: Role -->
+      <div id="regStep1">
+        <p class="form-section-label">Select Your Role</p>
+        <div class="role-selector">
+          <div class="role-option" onclick="selectRegRole(this,'student')">
+            <div class="role-option-icon">🎓</div>
+            <div class="role-option-name">Student</div>
+            <div class="role-option-hint">Donate or request books</div>
+          </div>
+          <div class="role-option" onclick="selectRegRole(this,'rotaract')">
+            <div class="role-option-icon">🤝</div>
+            <div class="role-option-name">Rotaract</div>
+            <div class="role-option-hint">College coordinator</div>
+          </div>
+          <div class="role-option" onclick="selectRegRole(this,'drr')">
+            <div class="role-option-icon">⭐</div>
+            <div class="role-option-name">DRR</div>
+            <div class="role-option-hint">District representative</div>
+          </div>
+          <div class="role-option" onclick="selectRegRole(this,'courier')">
+            <div class="role-option-icon">📦</div>
+            <div class="role-option-name">Courier</div>
+            <div class="role-option-hint">Delivery partner</div>
+          </div>
+        </div>
+        <button class="submit-btn" onclick="goStep(2)" style="margin-top:8px">
+          <span class="btn-text">Continue →</span>
+        </button>
+      </div>
+
+      <!-- STEP 2: Details -->
+      <div id="regStep2" style="display:none">
+        <p class="form-section-label" id="step2Label">Personal Details</p>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label">First Name <span class="req">*</span></label>
+            <input type="text" class="field-input" id="regFirst" placeholder="First name">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Last Name <span class="req">*</span></label>
+            <input type="text" class="field-input" id="regLast" placeholder="Last name">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Mobile Number <span class="req">*</span></label>
+          <input type="tel" class="field-input" id="regMobile" placeholder="+91 XXXXX XXXXX" maxlength="13">
+          <div class="field-hint">OTP will be sent to this number</div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Email Address</label>
+          <input type="email" class="field-input" placeholder="your@email.com">
+        </div>
+
+        <!-- Student-specific -->
+        <div class="dynamic-fields visible" id="studentFields">
+          <div class="field-group">
+            <label class="field-label">College / School <span class="req">*</span></label>
+            <input type="text" class="field-input" placeholder="Your college or school name">
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">District <span class="req">*</span></label>
+              <select class="field-select">
+                <option value="">Select district</option>
+                <option>Trichy</option>
+                <option>Karur</option>
+                <option>Madurai</option>
+                <option>Dindigul</option>
+                <option>Theni</option>
+                <option>Pudukkottai</option>
+                <option>Ariyalur</option>
+                <option>Perambalur</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Year / Class <span class="req">*</span></label>
+              <select class="field-select">
+                <option value="">Select year</option>
+                <option>1st Year</option>
+                <option>2nd Year</option>
+                <option>3rd Year</option>
+                <option>4th Year</option>
+                <option>School (6–12)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rotaract-specific -->
+        <div class="dynamic-fields" id="rotaractFields">
+          <div class="field-group">
+            <label class="field-label">Rotaract Club Name <span class="req">*</span></label>
+            <input type="text" class="field-input" placeholder="e.g. RC NIT Trichy">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Rotary Club (Parent) <span class="req">*</span></label>
+            <input type="text" class="field-input" placeholder="Parent Rotary club name">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Club ID / Charter Number</label>
+            <input type="text" class="field-input" placeholder="Optional">
+          </div>
+        </div>
+
+        <!-- DRR-specific -->
+        <div class="dynamic-fields" id="drrFields">
+          <div class="field-group">
+            <label class="field-label">District Rotaract Representative ID <span class="req">*</span></label>
+            <input type="text" class="field-input" placeholder="Your official DRR ID">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Year of Service <span class="req">*</span></label>
+            <input type="text" class="field-input" placeholder="e.g. 2026–27">
+          </div>
+        </div>
+
+        <!-- Courier-specific -->
+        <div class="dynamic-fields" id="courierFields">
+          <div class="field-group">
+            <label class="field-label">Company Name <span class="req">*</span></label>
+            <select class="field-select">
+              <option value="">Select courier</option>
+              <option>ST Courier</option>
+              <option>Professional Courier</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Service Area / District <span class="req">*</span></label>
+            <input type="text" class="field-input" placeholder="Districts you serve">
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-top:4px">
+          <label class="field-label">Password <span class="req">*</span></label>
+          <div class="password-wrap">
+            <input type="password" class="field-input" id="regPwd" placeholder="Create a strong password" oninput="checkStrength(this.value)">
+            <button class="password-toggle" onclick="togglePwd('regPwd',this)" type="button">👁</button>
+          </div>
+          <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+          <div class="strength-label" id="strengthLabel" style="color:var(--text-soft)"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Confirm Password <span class="req">*</span></label>
+          <div class="password-wrap">
+            <input type="password" class="field-input" id="regPwdConfirm" placeholder="Re-enter password" oninput="checkMatch()">
+            <button class="password-toggle" onclick="togglePwd('regPwdConfirm',this)" type="button">👁</button>
+          </div>
+          <div class="field-error" id="pwdMatchError">Passwords do not match.</div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="submit-btn" onclick="goStep(1)" style="background:#6B7280;flex:1">
+            <span class="btn-text">← Back</span>
+          </button>
+          <button class="submit-btn" onclick="goStep(3)" style="flex:2">
+            <span class="btn-text">Send OTP →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: OTP Verify -->
+      <div id="regStep3" style="display:none">
+        <div class="otp-hint">
+          <span class="otp-hint-icon">📱</span>
+          <span>A 6-digit OTP has been sent to your registered mobile number. Please enter it below to verify.</span>
+        </div>
+
+        <p class="form-section-label">Enter OTP</p>
+
+        <div class="otp-inputs">
+          <input class="otp-box" maxlength="1" type="text" oninput="otpMove(this,0)" id="otp0">
+          <input class="otp-box" maxlength="1" type="text" oninput="otpMove(this,1)" id="otp1">
+          <input class="otp-box" maxlength="1" type="text" oninput="otpMove(this,2)" id="otp2">
+          <input class="otp-box" maxlength="1" type="text" oninput="otpMove(this,3)" id="otp3">
+          <input class="otp-box" maxlength="1" type="text" oninput="otpMove(this,4)" id="otp4">
+          <input class="otp-box" maxlength="1" type="text" oninput="otpMove(this,5)" id="otp5">
+        </div>
+
+        <div style="text-align:center;margin-bottom:20px;font-size:0.8rem;color:var(--text-soft)">
+          Didn't receive? <a href="#" style="color:var(--rotary-blue);font-weight:600" onclick="resendOtp()">Resend OTP</a>
+          <span id="otpTimer"> (30s)</span>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" class="checkbox-input" id="agreeTerms">
+          <label class="checkbox-label" for="agreeTerms">
+            I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a> of BookBridge RID MMM.
+          </label>
+        </div>
+
+        <div style="display:flex;gap:10px">
+          <button class="submit-btn" onclick="goStep(2)" style="background:#6B7280;flex:1">
+            <span class="btn-text">← Back</span>
+          </button>
+          <button class="submit-btn" id="verifyBtn" onclick="handleRegister()" style="flex:2">
+            <span class="btn-text">Verify & Register ✓</span>
+            <div class="spinner"></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="success-screen" id="regSuccess">
+        <div class="success-icon">✅</div>
+        <h3 class="success-title">Account Created!</h3>
+        <p class="success-desc">
+          Welcome to BookBridge. Your account has been successfully verified.<br>
+          You can now donate books, search for books, and be part of the RID 3000 book-sharing community.
+        </p>
+        <button class="submit-btn" onclick="alert('Redirecting to dashboard…')">
+          <span class="btn-text">Go to Dashboard →</span>
+        </button>
+        <p class="success-redirect">You'll be redirected automatically in a few seconds.</p>
+      </div>
+
+      <div class="switch-auth" id="switchToLogin" style="margin-top:20px">
+        Already have an account? <a onclick="switchTab('login')">Sign in</a>
+      </div>
+    </div>
+
+    <!-- FORGOT PASSWORD (hidden) -->
+    <div class="form-panel" id="panelForgot">
+      <div class="form-header">
+        <h2 class="form-title">Reset Password 🔑</h2>
+        <p class="form-subtitle">Enter your registered mobile number to receive a reset OTP</p>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Mobile Number <span class="req">*</span></label>
+        <input type="tel" class="field-input" placeholder="+91 XXXXX XXXXX">
+      </div>
+      <button class="submit-btn" onclick="alert('OTP sent! Check your phone.')">
+        <span class="btn-text">Send Reset OTP →</span>
+      </button>
+      <div class="switch-auth" style="margin-top:16px">
+        <a onclick="switchTab('login')">← Back to Sign In</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── Tab switching ──
+function switchTab(tab) {
+  document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+
+  if (tab === 'login') {
+    document.getElementById('panelLogin').classList.add('active');
+    document.getElementById('tabLogin').classList.add('active');
+  } else if (tab === 'register') {
+    document.getElementById('panelRegister').classList.add('active');
+    document.getElementById('tabRegister').classList.add('active');
+    goStep(1);
+  } else if (tab === 'forgot') {
+    document.getElementById('panelForgot').classList.add('active');
+    document.getElementById('tabLogin').classList.add('active');
+  }
+}
+
+function showForgot() {
+  document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panelForgot').classList.add('active');
+}
+
+// ── Login role select ──
+function selectLoginRole(el, role) {
+  el.closest('.role-selector').querySelectorAll('.role-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ── Register role select ──
+let selectedRegRole = '';
+function selectRegRole(el, role) {
+  el.closest('.role-selector').querySelectorAll('.role-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedRegRole = role;
+}
+
+// ── Registration steps ──
+let currentStep = 1;
+
+function goStep(n) {
+  // Hide all
+  ['regStep1','regStep2','regStep3','regSuccess'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+  document.getElementById('switchToLogin').style.display = '';
+
+  // Update indicators
+  for (let i = 1; i <= 4; i++) {
+    const sc = document.getElementById('sc'+i);
+    const sn = document.getElementById('sn'+i);
+    if (!sc) continue;
+    sc.className = 'step-circle';
+    sn.className = 'step-name';
+    if (i < n) { sc.classList.add('done'); sc.textContent = '✓'; }
+    else if (i === n) { sc.classList.add('active'); sn.classList.add('active'); sc.textContent = i; }
+    else { sc.textContent = i; }
+  }
+  for (let i = 1; i <= 3; i++) {
+    const sl = document.getElementById('sl'+i);
+    if (sl) sl.className = 'step-line' + (i < n ? ' done' : '');
+  }
+
+  if (n === 1) {
+    document.getElementById('regStep1').style.display = 'block';
+  } else if (n === 2) {
+    document.getElementById('regStep2').style.display = 'block';
+    updateDynamicFields();
+  } else if (n === 3) {
+    document.getElementById('regStep3').style.display = 'block';
+    startOtpTimer();
+  }
+  currentStep = n;
+}
+
+function updateDynamicFields() {
+  ['studentFields','rotaractFields','drrFields','courierFields'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('visible');
+  });
+  const map = { student:'studentFields', rotaract:'rotaractFields', drr:'drrFields', courier:'courierFields' };
+  if (map[selectedRegRole]) document.getElementById(map[selectedRegRole]).classList.add('visible');
+  const labels = { student:'Personal & Academic Details', rotaract:'Coordinator Details', drr:'DRR Official Details', courier:'Courier Partner Details' };
+  document.getElementById('step2Label').textContent = labels[selectedRegRole] || 'Personal Details';
+}
+
+// ── OTP ──
+function otpMove(el, idx) {
+  el.value = el.value.replace(/\D/g,'');
+  if (el.value && idx < 5) document.getElementById('otp'+(idx+1)).focus();
+}
+
+let otpInterval;
+function startOtpTimer() {
+  let sec = 30;
+  clearInterval(otpInterval);
+  document.getElementById('otpTimer').textContent = ` (${sec}s)`;
+  otpInterval = setInterval(() => {
+    sec--;
+    document.getElementById('otpTimer').textContent = sec > 0 ? ` (${sec}s)` : '';
+    if (sec <= 0) clearInterval(otpInterval);
+  }, 1000);
+}
+
+function resendOtp() { startOtpTimer(); }
+
+// ── Password strength ──
+function checkStrength(val) {
+  const fill = document.getElementById('strengthFill');
+  const label = document.getElementById('strengthLabel');
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const levels = [
+    { w:'0%', c:'', t:'' },
+    { w:'25%', c:'#C0392B', t:'Weak' },
+    { w:'50%', c:'#E65100', t:'Fair' },
+    { w:'75%', c:'#C8960C', t:'Good' },
+    { w:'100%', c:'#1B7A3E', t:'Strong' },
+  ];
+  const l = levels[score];
+  fill.style.width = l.w; fill.style.background = l.c;
+  label.textContent = l.t; label.style.color = l.c;
+}
+
+function checkMatch() {
+  const err = document.getElementById('pwdMatchError');
+  const p1 = document.getElementById('regPwd').value;
+  const p2 = document.getElementById('regPwdConfirm').value;
+  if (p2 && p1 !== p2) err.classList.add('visible');
+  else err.classList.remove('visible');
+}
+
+// ── Toggle password ──
+function togglePwd(id, btn) {
+  const inp = document.getElementById(id);
+  if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+  else { inp.type = 'password'; btn.textContent = '👁'; }
+}
+
+// ── Validate ──
+function validateLoginField(el) {
+  const err = document.getElementById('loginIdError');
+  const val = el.value.trim();
+  const valid = /^[0-9+]{10,13}$/.test(val) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+  if (val && !valid) { el.classList.add('error'); err.classList.add('visible'); }
+  else { el.classList.remove('error'); err.classList.remove('visible'); }
+}
+
+function clearErr(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('visible');
+}
+
+// ── Login handler ──
+function handleLogin() {
+  const id = document.getElementById('loginId').value.trim();
+  const pwd = document.getElementById('loginPwd').value.trim();
+  let valid = true;
+  if (!id) { document.getElementById('loginIdError').classList.add('visible'); valid = false; }
+  if (!pwd) { document.getElementById('loginPwdError').classList.add('visible'); valid = false; }
+  if (!valid) return;
+
+  const btn = document.getElementById('loginBtn');
+  btn.classList.add('loading');
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    alert('✅ Login successful! Redirecting to your dashboard…');
+  }, 1800);
+}
+
+// ── Register handler ──
+function handleRegister() {
+  const btn = document.getElementById('verifyBtn');
+  btn.classList.add('loading');
+  setTimeout(() => {
+    btn.classList.remove('loading');
+    clearInterval(otpInterval);
+    // Show success
+    ['regStep1','regStep2','regStep3'].forEach(id => {
+      document.getElementById(id).style.display = 'none';
+    });
+    document.getElementById('regSuccess').classList.add('visible');
+    document.getElementById('switchToLogin').style.display = 'none';
+    // Update all steps to done
+    for (let i = 1; i <= 4; i++) {
+      const sc = document.getElementById('sc'+i);
+      if (sc) { sc.className = 'step-circle done'; sc.textContent = '✓'; }
+    }
+    for (let i = 1; i <= 3; i++) {
+      const sl = document.getElementById('sl'+i);
+      if (sl) sl.className = 'step-line done';
+    }
+  }, 2000);
+}
+</script>
+</body>
+</html>

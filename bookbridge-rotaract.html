@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rotaract Coordinator – BookBridge RID MMM</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #0D7377;
+    --teal-dark: #084C4F;
+    --teal-light: #14BDCC;
+    --teal-pale: #E6F7F8;
+    --gold: #C8960C;
+    --gold-light: #F0C040;
+    --gold-pale: #FEF9E7;
+    --rotary-blue: #003F87;
+    --sidebar-bg: #0A1F2E;
+    --sidebar-w: 255px;
+    --cream: #F5F2EC;
+    --white: #FFFFFF;
+    --text-dark: #0D1B2A;
+    --text-mid: #3A4A5C;
+    --text-soft: #7E8FA0;
+    --border: #E2DDD5;
+    --green: #1B7A3E;
+    --green-bg: #EAF5EF;
+    --orange: #B84F00;
+    --orange-bg: #FFF0E0;
+    --red: #B92B2B;
+    --red-bg: #FDEAEA;
+    --shadow: 0 2px 14px rgba(0,0,0,0.07);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ══ SIDEBAR ══ */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--sidebar-bg);
+    position: fixed; left:0; top:0; bottom:0;
+    display: flex; flex-direction: column;
+    z-index: 200;
+  }
+
+  .sb-brand {
+    padding: 22px 20px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; gap: 11px;
+  }
+  .sb-wheel {
+    width: 34px; height: 34px; background: var(--gold);
+    border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; position: relative; flex-shrink: 0;
+    animation: spin 20s linear infinite;
+  }
+  .sb-wheel::before {
+    content:''; position:absolute;
+    width:12px; height:12px;
+    background: var(--sidebar-bg); border-radius:50%;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .sb-name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.05rem; font-weight: 700; color: var(--white);
+  }
+  .sb-name span { color: var(--gold-light); }
+  .sb-rid {
+    font-size: 0.6rem; color: rgba(255,255,255,0.3);
+    letter-spacing: 1.2px; text-transform: uppercase; margin-top: 1px;
+  }
+
+  /* Coordinator chip */
+  .coord-chip {
+    margin: 14px 14px 6px;
+    background: linear-gradient(135deg, rgba(13,115,119,0.25), rgba(13,115,119,0.1));
+    border: 1px solid rgba(13,115,119,0.4);
+    border-radius: 10px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .coord-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.95rem; flex-shrink: 0;
+    border: 2px solid rgba(13,115,119,0.5);
+  }
+  .coord-name { font-size: 0.82rem; font-weight: 700; color: var(--white); }
+  .coord-club { font-size: 0.65rem; color: var(--teal-light); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.6px; }
+
+  .sb-nav { flex:1; padding: 10px 10px; overflow-y: auto; }
+  .sb-section {
+    font-size: 0.6rem; font-weight: 700;
+    color: rgba(255,255,255,0.22);
+    text-transform: uppercase; letter-spacing: 1.5px;
+    padding: 12px 12px 5px;
+  }
+  .sb-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 13px; border-radius: 8px;
+    cursor: pointer; transition: all 0.18s;
+    margin-bottom: 1px; text-decoration: none;
+  }
+  .sb-item:hover { background: rgba(255,255,255,0.07); }
+  .sb-item.active { background: rgba(13,115,119,0.45); border-left: 3px solid var(--teal-light); }
+  .sb-icon { font-size: 0.95rem; width: 18px; text-align:center; flex-shrink:0; }
+  .sb-label { font-size: 0.83rem; font-weight: 600; color: rgba(255,255,255,0.65); }
+  .sb-item.active .sb-label { color: var(--white); }
+  .sb-pill {
+    margin-left: auto; font-size: 0.62rem; font-weight: 800;
+    padding: 2px 7px; border-radius: 100px;
+    background: var(--red); color: var(--white);
+  }
+  .sb-pill.teal { background: var(--teal); }
+
+  .sb-footer {
+    padding: 14px; border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .sb-logout {
+    width:100%; padding: 9px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 7px; color: rgba(255,255,255,0.55);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .sb-logout:hover { background: rgba(255,255,255,0.1); color: var(--white); }
+
+  /* ══ MAIN ══ */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex:1; display: flex; flex-direction: column;
+  }
+
+  .topbar {
+    position: sticky; top:0; z-index:100;
+    height: 64px; background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 30px; gap: 16px;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+  }
+  .tb-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.05rem; font-weight: 700; color: var(--text-dark);
+  }
+  .tb-sub { font-size: 0.75rem; color: var(--text-soft); margin-top:1px; }
+  .tb-spacer { flex:1; }
+  .tb-search {
+    position: relative;
+  }
+  .tb-search input {
+    padding: 7px 13px 7px 34px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.82rem; color: var(--text-dark);
+    background: var(--cream); outline: none; width: 200px;
+    transition: all 0.2s;
+  }
+  .tb-search input:focus {
+    border-color: var(--teal); background: var(--white);
+    box-shadow: 0 0 0 3px rgba(13,115,119,0.1);
+  }
+  .tb-search svg {
+    position: absolute; left:10px; top:50%;
+    transform: translateY(-50%); color: var(--text-soft);
+  }
+  .tb-notif {
+    width: 36px; height: 36px; border-radius: 8px;
+    border: 1.5px solid var(--border); background: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1rem; position: relative;
+    transition: all 0.2s;
+  }
+  .tb-notif:hover { border-color: var(--teal); }
+  .tb-notif-dot {
+    position: absolute; top:6px; right:6px;
+    width:7px; height:7px; border-radius:50%;
+    background: var(--red); border: 2px solid var(--white);
+  }
+  .tb-date {
+    font-size: 0.74rem; color: var(--text-soft);
+    background: var(--cream); padding: 5px 11px;
+    border-radius: 6px; border: 1px solid var(--border);
+  }
+
+  /* ══ CONTENT ══ */
+  .content { padding: 26px 30px; flex:1; }
+
+  /* Welcome card */
+  .welcome {
+    background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 55%, #1BA8AE 100%);
+    border-radius: 14px; padding: 22px 28px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 24px; position: relative; overflow: hidden;
+  }
+  .welcome::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(circle at 85% 50%, rgba(200,150,12,0.15) 0%, transparent 55%);
+  }
+  .welcome::after {
+    content:''; position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .welcome-left { position:relative; z-index:1; }
+  .welcome-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--white); margin-bottom: 4px;
+  }
+  .welcome-title span { color: var(--gold-light); }
+  .welcome-desc { font-size: 0.83rem; color: rgba(255,255,255,0.65); font-weight: 400; }
+  .welcome-right {
+    position:relative; z-index:1;
+    display: flex; gap: 12px;
+  }
+  .w-stat {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 10px; padding: 12px 16px; text-align:center;
+  }
+  .w-stat-n {
+    font-family: 'Fraunces', serif;
+    font-size: 1.6rem; font-weight: 700;
+    color: var(--gold-light); line-height:1;
+  }
+  .w-stat-l {
+    font-size: 0.62rem; color: rgba(255,255,255,0.5);
+    text-transform: uppercase; letter-spacing: 0.7px; margin-top: 3px;
+  }
+
+  /* KPI row */
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 14px; margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--white); border-radius: 11px;
+    padding: 18px 20px; border: 1.5px solid var(--border);
+    box-shadow: var(--shadow); position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: rise 0.4s ease both;
+  }
+  .kpi:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+  .kpi::after {
+    content:''; position:absolute;
+    bottom:0; left:0; right:0; height:3px;
+  }
+  .kpi.t::after { background: var(--teal); }
+  .kpi.g::after { background: var(--gold); }
+  .kpi.gr::after { background: var(--green); }
+  .kpi.r::after { background: var(--red); }
+  @keyframes rise {
+    from { opacity:0; transform:translateY(18px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  .kpi:nth-child(1){animation-delay:.05s}
+  .kpi:nth-child(2){animation-delay:.1s}
+  .kpi:nth-child(3){animation-delay:.15s}
+  .kpi:nth-child(4){animation-delay:.2s}
+  .kpi-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+  .kpi-ico {
+    width:40px; height:40px; border-radius:9px;
+    display:flex; align-items:center; justify-content:center; font-size:1.1rem;
+  }
+  .kpi-ico.t { background:var(--teal-pale); }
+  .kpi-ico.g { background:var(--gold-pale); }
+  .kpi-ico.gr { background:var(--green-bg); }
+  .kpi-ico.r { background:var(--red-bg); }
+  .kpi-badge {
+    font-size: 0.68rem; font-weight: 700;
+    padding: 3px 8px; border-radius: 6px;
+  }
+  .kpi-badge.up { background:var(--green-bg); color:var(--green); }
+  .kpi-badge.down { background:var(--red-bg); color:var(--red); }
+  .kpi-badge.neu { background:var(--teal-pale); color:var(--teal); }
+  .kpi-n {
+    font-family: 'Fraunces', serif;
+    font-size: 2rem; font-weight: 700;
+    color: var(--text-dark); line-height:1; margin-bottom:3px;
+  }
+  .kpi-l { font-size:0.78rem; color:var(--text-soft); font-weight:500; }
+
+  /* ══ TWO COL ══ */
+  .two-col { display:grid; grid-template-columns:1fr 350px; gap:18px; margin-bottom:20px; }
+
+  /* ══ PANEL ══ */
+  .panel {
+    background: var(--white); border-radius: 12px;
+    border: 1.5px solid var(--border); box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .panel-hd {
+    padding: 16px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-title {
+    font-size: 0.92rem; font-weight: 700;
+    color: var(--text-dark);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .panel-act {
+    font-size: 0.75rem; color: var(--teal);
+    font-weight: 700; cursor:pointer;
+    background: var(--teal-pale); padding: 4px 11px;
+    border-radius: 6px; border: none;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    transition: all 0.2s; text-decoration:none;
+  }
+  .panel-act:hover { background: var(--teal); color: var(--white); }
+
+  /* ══ ADD BOOK FORM ══ */
+  .add-book-form {
+    padding: 20px;
+  }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .fg { display:flex; flex-direction:column; gap:5px; }
+  .fg.full { grid-column: span 2; }
+  .fg label {
+    font-size: 0.7rem; font-weight: 700;
+    color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.7px;
+  }
+  .fg label .req { color:var(--red); }
+  .fg input, .fg select, .fg textarea {
+    padding: 9px 12px;
+    border: 1.5px solid var(--border); border-radius: 7px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.88rem; color: var(--text-dark);
+    background: #FAFAF8; outline:none;
+    transition: border-color 0.2s;
+  }
+  .fg input:focus, .fg select:focus, .fg textarea:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(13,115,119,0.08);
+    background: var(--white);
+  }
+  .fg input::placeholder { color: var(--text-soft); }
+  .fg select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%237E8FA0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-color: #FAFAF8;
+    padding-right: 28px; cursor:pointer;
+  }
+  .fg textarea { resize:vertical; min-height:72px; }
+
+  /* Condition selector */
+  .condition-opts { display:flex; gap:8px; }
+  .cond-opt {
+    flex:1; padding: 8px 6px; text-align:center;
+    border: 1.5px solid var(--border); border-radius: 7px;
+    cursor:pointer; transition: all 0.18s; font-size:0.78rem; font-weight:600;
+    color: var(--text-soft); background: #FAFAF8;
+  }
+  .cond-opt:hover { border-color: var(--teal); color:var(--teal); }
+  .cond-opt.selected { background:var(--teal); border-color:var(--teal); color:var(--white); }
+  .cond-icon { font-size:1.1rem; display:block; margin-bottom:3px; }
+
+  .form-submit {
+    margin-top: 18px;
+    width:100%; padding: 12px;
+    background: var(--teal); color: var(--white);
+    border: none; border-radius: 8px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.92rem; font-weight: 700;
+    cursor:pointer; transition: all 0.2s;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .form-submit:hover { background: var(--teal-dark); transform:translateY(-1px); box-shadow: 0 4px 16px rgba(13,115,119,0.3); }
+
+  /* ══ BOOK INVENTORY TABLE ══ */
+  .inv-table { width:100%; border-collapse:collapse; }
+  .inv-table th {
+    font-size: 0.66rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--text-soft); text-align:left;
+    padding: 9px 14px; background: #FAFAF7;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .inv-table td {
+    padding: 11px 14px; font-size:0.81rem;
+    color: var(--text-mid); border-bottom: 1px solid #F0EBE3;
+    vertical-align:middle;
+  }
+  .inv-table tr:last-child td { border-bottom:none; }
+  .inv-table tr:hover td { background:#FAFAF7; }
+
+  .b-cell { display:flex; align-items:center; gap:9px; }
+  .b-spine {
+    width:28px; height:36px; border-radius:2px 5px 5px 2px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.8rem; flex-shrink:0;
+  }
+  .b-title { font-weight:700; color:var(--text-dark); font-size:0.81rem; line-height:1.3; }
+  .b-author { font-size:0.68rem; color:var(--text-soft); }
+
+  .status-pill {
+    font-size:0.65rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:0.4px;
+    padding:3px 9px; border-radius:100px;
+    white-space:nowrap;
+  }
+  .sp-available { background:var(--green-bg); color:var(--green); }
+  .sp-requested { background:var(--orange-bg); color:var(--orange); }
+  .sp-transit { background:var(--gold-pale); color:var(--gold); }
+  .sp-returned { background:var(--teal-pale); color:var(--teal); }
+
+  .cond-pill {
+    font-size:0.65rem; font-weight:700;
+    padding:2px 8px; border-radius:5px;
+  }
+  .cp-good { background:var(--green-bg); color:var(--green); }
+  .cp-fair { background:var(--gold-pale); color:var(--orange); }
+
+  .tbl-btn {
+    padding: 4px 10px; border-radius:5px;
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:0.72rem; font-weight:700;
+    cursor:pointer; transition:all 0.18s; border:none;
+  }
+  .tbl-btn.edit { background:var(--teal-pale); color:var(--teal); }
+  .tbl-btn.edit:hover { background:var(--teal); color:var(--white); }
+  .tbl-btn.del { background:var(--red-bg); color:var(--red); margin-left:4px; }
+  .tbl-btn.del:hover { background:var(--red); color:var(--white); }
+
+  /* Filter bar */
+  .filter-bar {
+    display:flex; gap:10px; padding:12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: #FAFAF7; flex-wrap:wrap;
+  }
+  .fb-select {
+    padding:6px 26px 6px 10px; border:1.5px solid var(--border);
+    border-radius:6px; font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:0.78rem; color:var(--text-dark);
+    background: var(--white); outline:none; cursor:pointer;
+    appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237E8FA0' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 9px center;
+    transition: border-color 0.2s;
+  }
+  .fb-select:focus { border-color:var(--teal); }
+  .fb-search {
+    flex:1; min-width:150px; padding:6px 11px;
+    border:1.5px solid var(--border); border-radius:6px;
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:0.78rem; color:var(--text-dark);
+    background:var(--white); outline:none;
+    transition:border-color 0.2s;
+  }
+  .fb-search:focus { border-color:var(--teal); }
+  .fb-btn {
+    padding:6px 14px; border-radius:6px;
+    background:var(--teal); color:var(--white);
+    border:none; font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:0.78rem; font-weight:700; cursor:pointer;
+    transition:all 0.2s;
+  }
+  .fb-btn:hover { background:var(--teal-dark); }
+
+  /* Requests panel */
+  .req-list { padding:0; }
+  .req-item {
+    padding:13px 18px; border-bottom:1px solid #F0EBE3;
+    display:flex; flex-direction:column; gap:6px;
+    transition:background 0.18s; cursor:default;
+  }
+  .req-item:last-child { border-bottom:none; }
+  .req-item:hover { background:#FAFAF7; }
+  .req-top { display:flex; justify-content:space-between; align-items:flex-start; }
+  .req-book { font-weight:700; font-size:0.83rem; color:var(--text-dark); }
+  .req-date { font-size:0.7rem; color:var(--text-soft); }
+  .req-student { font-size:0.78rem; color:var(--text-mid); }
+  .req-student strong { color:var(--teal); }
+  .req-bottom { display:flex; justify-content:space-between; align-items:center; }
+  .req-district { font-size:0.7rem; color:var(--text-soft); }
+  .req-status-badge {
+    font-size:0.65rem; font-weight:800; text-transform:uppercase;
+    padding:3px 9px; border-radius:100px; letter-spacing:0.4px;
+  }
+  .rsb-pending { background:var(--orange-bg); color:var(--orange); }
+  .rsb-approved { background:var(--green-bg); color:var(--green); }
+  .rsb-drr { background:var(--teal-pale); color:var(--teal); }
+
+  /* ══ BOTTOM 3 COL ══ */
+  .three-col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+
+  /* Progress ring */
+  .prog-wrap {
+    display:flex; flex-direction:column; align-items:center;
+    padding:22px 20px;
+  }
+  .ring-container { position:relative; width:100px; height:100px; margin-bottom:14px; }
+  .ring-svg { transform:rotate(-90deg); }
+  .ring-track { fill:none; stroke:#E8E4DC; stroke-width:8; }
+  .ring-fill { fill:none; stroke:var(--teal); stroke-width:8; stroke-linecap:round;
+    stroke-dasharray:283; stroke-dashoffset:283;
+    transition:stroke-dashoffset 1.5s ease;
+  }
+  .ring-center {
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+  }
+  .ring-pct {
+    font-family:'Fraunces',serif;
+    font-size:1.5rem; font-weight:700; color:var(--text-dark); line-height:1;
+  }
+  .ring-label { font-size:0.6rem; color:var(--text-soft); text-transform:uppercase; letter-spacing:0.5px; }
+  .prog-legend { display:flex; flex-direction:column; gap:7px; width:100%; }
+  .pl-item { display:flex; align-items:center; gap:8px; font-size:0.76rem; color:var(--text-mid); }
+  .pl-dot { width:9px; height:9px; border-radius:3px; flex-shrink:0; }
+  .pl-val { margin-left:auto; font-weight:700; color:var(--text-dark); }
+
+  /* Courier mini */
+  .courier-mini { padding:0; }
+  .cm-item {
+    padding:11px 18px; border-bottom:1px solid #F0EBE3;
+    display:flex; align-items:center; gap:10px;
+  }
+  .cm-item:last-child { border-bottom:none; }
+  .cm-id {
+    font-size:0.7rem; font-weight:800; color:var(--teal);
+    background:var(--teal-pale); padding:3px 7px; border-radius:4px;
+    flex-shrink:0; font-family:'Fraunces',serif;
+  }
+  .cm-info { flex:1; }
+  .cm-book { font-size:0.8rem; font-weight:700; color:var(--text-dark); }
+  .cm-dest { font-size:0.68rem; color:var(--text-soft); margin-top:1px; }
+  .cm-status {
+    font-size:0.65rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:0.4px;
+    padding:3px 8px; border-radius:6px; white-space:nowrap;
+  }
+  .cms-t { background:var(--gold-pale); color:var(--orange); }
+  .cms-d { background:var(--green-bg); color:var(--green); }
+  .cms-p { background:var(--teal-pale); color:var(--teal); }
+
+  /* Returned books mini */
+  .return-list { padding:0; }
+  .return-item {
+    padding:11px 18px; border-bottom:1px solid #F0EBE3;
+    display:flex; align-items:center; gap:10px;
+  }
+  .return-item:last-child { border-bottom:none; }
+  .return-icon { font-size:1.2rem; flex-shrink:0; }
+  .return-info { flex:1; }
+  .return-book { font-size:0.8rem; font-weight:700; color:var(--text-dark); }
+  .return-by { font-size:0.68rem; color:var(--text-soft); margin-top:1px; }
+  .return-date { font-size:0.68rem; color:var(--teal); font-weight:600; white-space:nowrap; }
+
+  /* ══ MODAL ══ */
+  .modal-ov {
+    display:none; position:fixed; inset:0;
+    background:rgba(0,0,0,0.5); z-index:500;
+    align-items:center; justify-content:center; padding:20px;
+    backdrop-filter:blur(4px);
+  }
+  .modal-ov.open { display:flex; animation:fin 0.2s ease; }
+  @keyframes fin { from{opacity:0}to{opacity:1} }
+  .modal {
+    background:var(--white); border-radius:14px;
+    max-width:440px; width:100%;
+    box-shadow:0 24px 60px rgba(0,0,0,0.18);
+    animation:min 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    overflow:hidden;
+  }
+  @keyframes min { from{opacity:0;transform:scale(0.95)translateY(14px)}to{opacity:1;transform:none} }
+  .modal-hd {
+    background:linear-gradient(135deg,var(--teal-dark),var(--teal));
+    padding:22px 24px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .modal-hd h3 { font-family:'Fraunces',serif; font-size:1.2rem; color:var(--white); }
+  .modal-hd p { font-size:0.78rem; color:rgba(255,255,255,0.6); margin-top:3px; }
+  .modal-close {
+    width:30px; height:30px; border-radius:50%;
+    background:rgba(255,255,255,0.15); border:none;
+    color:var(--white); font-size:1rem; cursor:pointer;
+    transition:background 0.2s;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .modal-close:hover { background:rgba(255,255,255,0.28); }
+  .modal-body { padding:22px 24px; }
+  .modal-info { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; }
+  .mi { }
+  .mi-l { font-size:0.68rem; font-weight:700; color:var(--text-soft); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:3px; }
+  .mi-v { font-size:0.88rem; font-weight:600; color:var(--text-dark); }
+  .modal-note {
+    background:var(--teal-pale); border:1px solid rgba(13,115,119,0.2);
+    border-radius:8px; padding:11px 13px;
+    font-size:0.8rem; color:var(--teal-dark);
+    display:flex; gap:8px; align-items:flex-start; margin-bottom:18px;
+  }
+  .modal-btns { display:flex; gap:10px; }
+  .mb-cancel {
+    flex:1; padding:10px; border:1.5px solid var(--border);
+    border-radius:7px; background:transparent;
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:0.88rem; font-weight:600; color:var(--text-mid);
+    cursor:pointer; transition:all 0.2s;
+  }
+  .mb-cancel:hover { border-color:var(--text-mid); }
+  .mb-confirm {
+    flex:2; padding:10px; border:none;
+    border-radius:7px; background:var(--teal); color:var(--white);
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:0.88rem; font-weight:700; cursor:pointer;
+    transition:all 0.2s;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+  }
+  .mb-confirm:hover { background:var(--teal-dark); }
+
+  /* Toast */
+  .toast {
+    position:fixed; bottom:22px; right:22px; z-index:9999;
+    background:var(--sidebar-bg); color:var(--white);
+    padding:12px 18px; border-radius:9px;
+    font-size:0.83rem; font-weight:600;
+    display:flex; align-items:center; gap:9px;
+    box-shadow:0 8px 28px rgba(0,0,0,0.22);
+    border-left:4px solid var(--teal-light);
+    transform:translateY(70px); opacity:0;
+    transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    max-width:320px;
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  @media(max-width:1100px){
+    .two-col{grid-template-columns:1fr}
+    .three-col{grid-template-columns:1fr 1fr}
+    .kpi-row{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:860px){
+    .sidebar{display:none}
+    .main{margin-left:0}
+    .three-col{grid-template-columns:1fr}
+    .welcome-right{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-wheel"></div>
+    <div>
+      <div class="sb-name">Book<span>Bridge</span></div>
+      <div class="sb-rid">RID MMM · Tamil Nadu</div>
+    </div>
+  </div>
+
+  <div class="coord-chip">
+    <div class="coord-avatar">🤝</div>
+    <div>
+      <div class="coord-name">Rtn. Kaviya M.</div>
+      <div class="coord-club">NIT Trichy Rotaract</div>
+    </div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-section">Main</div>
+    <a class="sb-item active" href="#"><span class="sb-icon">🏠</span><span class="sb-label">Dashboard</span></a>
+    <a class="sb-item" href="#"><span class="sb-icon">➕</span><span class="sb-label">Add New Book</span></a>
+    <a class="sb-item" href="#"><span class="sb-icon">📚</span><span class="sb-label">My Book Inventory</span></a>
+    <a class="sb-item" href="#"><span class="sb-icon">📩</span><span class="sb-label">Requests Received</span><span class="sb-pill">4</span></a>
+
+    <div class="sb-section">Dispatch</div>
+    <a class="sb-item" href="#"><span class="sb-icon">📦</span><span class="sb-label">Ready to Ship</span><span class="sb-pill teal">2</span></a>
+    <a class="sb-item" href="#"><span class="sb-icon">🚚</span><span class="sb-label">In Transit</span></a>
+    <a class="sb-item" href="#"><span class="sb-icon">🔄</span><span class="sb-label">Returned Books</span></a>
+
+    <div class="sb-section">Account</div>
+    <a class="sb-item" href="#"><span class="sb-icon">👤</span><span class="sb-label">My Profile</span></a>
+    <a class="sb-item" href="#"><span class="sb-icon">⚙️</span><span class="sb-label">Settings</span></a>
+  </nav>
+
+  <div class="sb-footer">
+    <button class="sb-logout">🚪 Sign Out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div>
+      <div class="tb-title">Rotaract Coordinator</div>
+      <div class="tb-sub">NIT Trichy Rotaract Club · BookBridge RID MMM</div>
+    </div>
+    <div class="tb-spacer"></div>
+    <div class="tb-search">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" placeholder="Search books…">
+    </div>
+    <div class="tb-notif">🔔<div class="tb-notif-dot"></div></div>
+    <div class="tb-date" id="tbDate"></div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- Welcome -->
+    <div class="welcome">
+      <div class="welcome-left">
+        <div class="welcome-title">Welcome back, <span>Rtn. Kaviya</span> 🤝</div>
+        <div class="welcome-desc">You have 4 incoming book requests and 2 books ready to ship today.</div>
+      </div>
+      <div class="welcome-right">
+        <div class="w-stat"><div class="w-stat-n" id="wn1">0</div><div class="w-stat-l">My Books</div></div>
+        <div class="w-stat"><div class="w-stat-n" id="wn2">0</div><div class="w-stat-l">Donated</div></div>
+        <div class="w-stat"><div class="w-stat-n" id="wn3">0</div><div class="w-stat-l">Requests</div></div>
+      </div>
+    </div>
+
+    <!-- KPI row -->
+    <div class="kpi-row">
+      <div class="kpi t">
+        <div class="kpi-top"><div class="kpi-ico t">📚</div><span class="kpi-badge neu">Active</span></div>
+        <div class="kpi-n" id="k1">0</div>
+        <div class="kpi-l">Books in Inventory</div>
+      </div>
+      <div class="kpi g">
+        <div class="kpi-top"><div class="kpi-ico g">📤</div><span class="kpi-badge up">↑ 3</span></div>
+        <div class="kpi-n" id="k2">0</div>
+        <div class="kpi-l">Total Books Donated</div>
+      </div>
+      <div class="kpi gr">
+        <div class="kpi-top"><div class="kpi-ico gr">✅</div><span class="kpi-badge up">This Month</span></div>
+        <div class="kpi-n" id="k3">0</div>
+        <div class="kpi-l">Successfully Delivered</div>
+      </div>
+      <div class="kpi r">
+        <div class="kpi-top"><div class="kpi-ico r">📩</div><span class="kpi-badge down">Pending</span></div>
+        <div class="kpi-n" id="k4">0</div>
+        <div class="kpi-l">Incoming Requests</div>
+      </div>
+    </div>
+
+    <!-- Add Book + Requests -->
+    <div class="two-col">
+
+      <!-- Add Book Form -->
+      <div class="panel">
+        <div class="panel-hd">
+          <div class="panel-title">➕ Add Book to Inventory</div>
+          <button class="panel-act" onclick="showToast('📋 Opening bulk upload…')">Bulk Upload</button>
+        </div>
+        <div class="add-book-form">
+          <div class="form-grid">
+            <div class="fg full">
+              <label>Book Title <span class="req">*</span></label>
+              <input type="text" id="bookTitle" placeholder="Enter full book title">
+            </div>
+            <div class="fg">
+              <label>Author Name <span class="req">*</span></label>
+              <input type="text" placeholder="Author / Publisher">
+            </div>
+            <div class="fg">
+              <label>Subject / Stream <span class="req">*</span></label>
+              <select>
+                <option value="">Select subject</option>
+                <option>Engineering</option>
+                <option>Medical / MBBS</option>
+                <option>Arts & Science</option>
+                <option>Commerce & CA</option>
+                <option>Law</option>
+                <option>School (6–12)</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Year / Semester <span class="req">*</span></label>
+              <select>
+                <option value="">Select year</option>
+                <option>1st Year</option>
+                <option>2nd Year</option>
+                <option>3rd Year</option>
+                <option>4th Year</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Language</label>
+              <select>
+                <option>English</option>
+                <option>Tamil</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Quantity Available <span class="req">*</span></label>
+              <input type="number" min="1" max="20" placeholder="1" value="1">
+            </div>
+            <div class="fg full">
+              <label>Book Condition <span class="req">*</span></label>
+              <div class="condition-opts">
+                <div class="cond-opt selected" onclick="selectCond(this)">
+                  <span class="cond-icon">🌟</span>Like New
+                </div>
+                <div class="cond-opt" onclick="selectCond(this)">
+                  <span class="cond-icon">📗</span>Good
+                </div>
+                <div class="cond-opt" onclick="selectCond(this)">
+                  <span class="cond-icon">📙</span>Fair
+                </div>
+              </div>
+            </div>
+            <div class="fg full">
+              <label>Additional Notes</label>
+              <textarea placeholder="Any missing pages, highlights, or special notes…"></textarea>
+            </div>
+          </div>
+          <button class="form-submit" onclick="handleAddBook()">
+            📥 Add to Inventory
+          </button>
+        </div>
+      </div>
+
+      <!-- Incoming Requests -->
+      <div class="panel">
+        <div class="panel-hd">
+          <div class="panel-title">📩 Incoming Requests
+            <span style="background:var(--red-bg);color:var(--red);font-size:0.68rem;padding:2px 7px;border-radius:100px;font-weight:800">4</span>
+          </div>
+          <a class="panel-act" href="#">All Requests</a>
+        </div>
+        <div class="req-list" id="reqList"></div>
+      </div>
+
+    </div>
+
+    <!-- Book Inventory Table -->
+    <div class="panel" style="margin-bottom:20px">
+      <div class="panel-hd">
+        <div class="panel-title">📚 My Book Inventory</div>
+        <a class="panel-act" href="#">Export CSV</a>
+      </div>
+      <div class="filter-bar">
+        <select class="fb-select" onchange="filterInv()">
+          <option value="">All Status</option>
+          <option>Available</option>
+          <option>Requested</option>
+          <option>In Transit</option>
+          <option>Returned</option>
+        </select>
+        <select class="fb-select" onchange="filterInv()">
+          <option value="">All Subjects</option>
+          <option>Engineering</option>
+          <option>Medical</option>
+          <option>Commerce</option>
+        </select>
+        <input type="text" class="fb-search" placeholder="Search by title…" oninput="filterInv()">
+        <button class="fb-btn">🔍 Search</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Book</th>
+              <th>Subject</th>
+              <th>Year</th>
+              <th>Condition</th>
+              <th>Status</th>
+              <th>Added On</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="invBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Bottom 3 col -->
+    <div class="three-col">
+
+      <!-- Dispatch progress ring -->
+      <div class="panel">
+        <div class="panel-hd"><div class="panel-title">📊 Dispatch Status</div></div>
+        <div class="prog-wrap">
+          <div class="ring-container">
+            <svg class="ring-svg" width="100" height="100" viewBox="0 0 100 100">
+              <circle class="ring-track" cx="50" cy="50" r="45"/>
+              <circle class="ring-fill" id="ringFill" cx="50" cy="50" r="45"/>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-pct">72%</div>
+              <div class="ring-label">Dispatched</div>
+            </div>
+          </div>
+          <div class="prog-legend">
+            <div class="pl-item"><div class="pl-dot" style="background:var(--teal)"></div>Dispatched<span class="pl-val">26</span></div>
+            <div class="pl-item"><div class="pl-dot" style="background:var(--gold)"></div>Pending<span class="pl-val">7</span></div>
+            <div class="pl-item"><div class="pl-dot" style="background:var(--green)"></div>Returned<span class="pl-val">9</span></div>
+            <div class="pl-item"><div class="pl-dot" style="background:#CBD5E0"></div>Available<span class="pl-val">6</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Courier mini -->
+      <div class="panel">
+        <div class="panel-hd">
+          <div class="panel-title">🚚 Active Shipments</div>
+          <a class="panel-act">Track All</a>
+        </div>
+        <div class="courier-mini" id="courierMini"></div>
+      </div>
+
+      <!-- Returned books -->
+      <div class="panel">
+        <div class="panel-hd">
+          <div class="panel-title">🔄 Recently Returned</div>
+          <a class="panel-act">All Returns</a>
+        </div>
+        <div class="return-list" id="returnList"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- SHIP MODAL -->
+<div class="modal-ov" id="shipModal" onclick="closeShip(event)">
+  <div class="modal">
+    <div class="modal-hd">
+      <div>
+        <h3>📦 Mark Ready to Ship</h3>
+        <p id="shipBookName">Book title</p>
+      </div>
+      <button class="modal-close" onclick="closeShipDirect()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-info">
+        <div class="mi"><div class="mi-l">Approved By</div><div class="mi-v">DRR Harish</div></div>
+        <div class="mi"><div class="mi-l">Recipient</div><div class="mi-v" id="shipRecip">—</div></div>
+        <div class="mi"><div class="mi-l">Courier Partner</div><div class="mi-v">ST Courier</div></div>
+        <div class="mi"><div class="mi-l">Pickup ETA</div><div class="mi-v">Today 4–6 PM</div></div>
+      </div>
+      <div class="modal-note">
+        📋 Please pack the book securely and keep it ready for courier pickup. The tracking ID will be generated automatically once the courier collects it.
+      </div>
+      <div class="modal-btns">
+        <button class="mb-cancel" onclick="closeShipDirect()">Cancel</button>
+        <button class="mb-confirm" onclick="confirmShip()">✅ Confirm & Notify Courier</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span>✅</span><span id="toastMsg">Done.</span></div>
+
+<script>
+// Date
+document.getElementById('tbDate').textContent =
+  new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+// Counter animation
+function countUp(id, target, delay) {
+  setTimeout(() => {
+    let n=0; const step=Math.ceil(target/50);
+    const el=document.getElementById(id);
+    const t=setInterval(()=>{n=Math.min(n+step,target);el.textContent=n;if(n>=target)clearInterval(t);},22);
+  }, delay);
+}
+countUp('wn1',48,200); countUp('wn2',26,300); countUp('wn3',4,400);
+countUp('k1',48,300); countUp('k2',26,400); countUp('k3',18,500); countUp('k4',4,600);
+
+// Ring animation
+setTimeout(()=>{
+  const r=document.getElementById('ringFill');
+  const circ=283; r.style.strokeDashoffset = circ - (circ * 0.72);
+},600);
+
+// Inventory data
+const INVENTORY = [
+  {id:'BB001',title:'Engineering Mathematics Vol.I',author:'Dr. M.K. Venkataraman',subj:'Engineering',yr:'1st Year',cond:'Good',status:'Available',date:'12 Apr 2026',spine:'#1565C0'},
+  {id:'BB002',title:'Data Structures & Algorithms',author:'E. Balagurusamy',subj:'Engineering',yr:'2nd Year',cond:'Like New',status:'Requested',date:'10 Apr 2026',spine:'#6A1B9A'},
+  {id:'BB003',title:'Fluid Mechanics & Machinery',author:'Dr. R.K. Bansal',subj:'Engineering',yr:'3rd Year',cond:'Fair',status:'In Transit',date:'08 Apr 2026',spine:'#0277BD'},
+  {id:'BB004',title:'Power Systems Engineering',author:'C.L. Wadhwa',subj:'Engineering',yr:'4th Year',cond:'Good',status:'Available',date:'05 Apr 2026',spine:'#1B5E20'},
+  {id:'BB005',title:'Control Systems',author:'A. Nagoor Kani',subj:'Engineering',yr:'3rd Year',cond:'Good',status:'Returned',date:'01 Apr 2026',spine:'#BF360C'},
+  {id:'BB006',title:'Microprocessors & Microcontrollers',author:'D.V. Hall',subj:'Engineering',yr:'4th Year',cond:'Like New',status:'Available',date:'28 Mar 2026',spine:'#00695C'},
+];
+
+function renderInv(data) {
+  const tbody=document.getElementById('invBody');
+  tbody.innerHTML='';
+  const sClass={Available:'sp-available',Requested:'sp-requested','In Transit':'sp-transit',Returned:'sp-returned'};
+  const cClass={'Like New':'cp-good',Good:'cp-good',Fair:'cp-fair'};
+  data.forEach((b,i)=>{
+    tbody.innerHTML+=`<tr>
+      <td style="font-size:0.72rem;color:var(--text-soft);font-weight:700">${b.id}</td>
+      <td><div class="b-cell">
+        <div class="b-spine" style="background:${b.spine}22;border-left:3px solid ${b.spine}">📚</div>
+        <div><div class="b-title">${b.title}</div><div class="b-author">${b.author}</div></div>
+      </div></td>
+      <td style="font-size:0.78rem">${b.subj}</td>
+      <td style="font-size:0.78rem;white-space:nowrap">${b.yr}</td>
+      <td><span class="cond-pill ${cClass[b.cond]}">${b.cond}</span></td>
+      <td><span class="status-pill ${sClass[b.status]}">${b.status}</span></td>
+      <td style="font-size:0.73rem;color:var(--text-soft)">${b.date}</td>
+      <td>
+        <button class="tbl-btn edit" onclick="showToast('✏️ Editing ${b.title}…')">Edit</button>
+        ${b.status==='Requested'?`<button class="tbl-btn edit" style="background:var(--teal-pale);color:var(--teal)" onclick="openShip('${b.title}','Arun M.')">📦 Ship</button>`:''}
+        <button class="tbl-btn del" onclick="showToast('🗑️ Book removed from inventory.')">Del</button>
+      </td>
+    </tr>`;
+  });
+}
+renderInv(INVENTORY);
+function filterInv(){ renderInv(INVENTORY); }
+
+// Incoming requests
+const REQUESTS=[
+  {book:'Engineering Mathematics Vol.I',student:'Arun M.',club:'Karur Rotaract RC',district:'Karur',date:'Today, 10:20 AM',status:'Approved by DRR'},
+  {book:'Data Structures & Algorithms',student:'Priya S.',club:'Madurai Med RC',district:'Madurai',date:'Today, 9:05 AM',status:'Pending DRR'},
+  {book:'Power Systems Engineering',student:'Kiran P.',club:'Dindigul Engg RC',district:'Dindigul',date:'Yesterday',status:'Awaiting Packing'},
+  {book:'Control Systems',student:'Meena L.',club:'Pudukkottai RC',district:'Pudukkottai',date:'2 days ago',status:'Pending DRR'},
+];
+const sClass2={'Approved by DRR':'rsb-approved','Pending DRR':'rsb-pending','Awaiting Packing':'rsb-drr'};
+const rl=document.getElementById('reqList');
+REQUESTS.forEach(r=>{
+  rl.innerHTML+=`<div class="req-item">
+    <div class="req-top">
+      <div class="req-book">📚 ${r.book}</div>
+      <div class="req-date">${r.date}</div>
+    </div>
+    <div class="req-student">Requested by <strong>${r.student}</strong> · ${r.club}</div>
+    <div class="req-bottom">
+      <div class="req-district">📍 ${r.district}</div>
+      <span class="req-status-badge ${sClass2[r.status]||'rsb-pending'}">${r.status}</span>
+    </div>
+  </div>`;
+});
+
+// Courier mini
+const COURIER=[
+  {id:'BB-2847',book:'Engg Maths',dest:'→ Karur',status:'transit',lbl:'In Transit'},
+  {id:'BB-2836',book:'Fluid Mechanics',dest:'→ Madurai',status:'delivered',lbl:'Delivered'},
+  {id:'BB-2831',book:'Power Systems',dest:'→ Dindigul',status:'pickup',lbl:'Awaiting Pickup'},
+];
+const sc={'transit':'cms-t','delivered':'cms-d','pickup':'cms-p'};
+const cm=document.getElementById('courierMini');
+COURIER.forEach(c=>{
+  cm.innerHTML+=`<div class="cm-item">
+    <div class="cm-id">${c.id}</div>
+    <div class="cm-info">
+      <div class="cm-book">${c.book}</div>
+      <div class="cm-dest">${c.dest}</div>
+    </div>
+    <span class="cm-status ${sc[c.status]}">${c.lbl}</span>
+  </div>`;
+});
+
+// Returned
+const RETURNED=[
+  {book:'Control Systems',by:'Vijay R.',date:'Today'},
+  {book:'Engg Maths Vol.II',by:'Sowmya K.',date:'Yesterday'},
+  {book:'Data Structures',by:'Ravi T.',date:'3 days ago'},
+  {book:'Microprocessors',by:'Deepa M.',date:'5 days ago'},
+];
+const rl2=document.getElementById('returnList');
+RETURNED.forEach(r=>{
+  rl2.innerHTML+=`<div class="return-item">
+    <div class="return-icon">🔄</div>
+    <div class="return-info">
+      <div class="return-book">${r.book}</div>
+      <div class="return-by">by ${r.by}</div>
+    </div>
+    <div class="return-date">${r.date}</div>
+  </div>`;
+});
+
+// Condition selector
+function selectCond(el){
+  el.closest('.condition-opts').querySelectorAll('.cond-opt').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// Add book
+function handleAddBook(){
+  const t=document.getElementById('bookTitle').value.trim();
+  if(!t){showToast('⚠️ Please enter the book title.');return;}
+  showToast(`✅ "${t}" added to inventory! DRR will be notified.`);
+  document.getElementById('bookTitle').value='';
+}
+
+// Ship modal
+let shipBook='',shipRecip='';
+function openShip(book,recip){
+  shipBook=book; shipRecip=recip;
+  document.getElementById('shipBookName').textContent=book;
+  document.getElementById('shipRecip').textContent=recip;
+  document.getElementById('shipModal').classList.add('open');
+}
+function closeShip(e){ if(e.target===document.getElementById('shipModal'))closeShipDirect(); }
+function closeShipDirect(){ document.getElementById('shipModal').classList.remove('open'); }
+function confirmShip(){ closeShipDirect(); showToast(`📦 Courier notified! "${shipBook}" pickup scheduled for today.`); }
+
+// Toast
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),4000);
+}
+</script>
+</body>
+</html>

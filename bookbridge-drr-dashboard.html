@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRR Dashboard – BookBridge RID MMM</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Mulish:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C8960C;
+    --gold-light: #F0C040;
+    --gold-pale: #FEF9E7;
+    --rotary-blue: #003F87;
+    --rotary-dark: #00245A;
+    --sidebar-bg: #0A1628;
+    --sidebar-w: 260px;
+    --header-h: 68px;
+    --cream: #F7F3EC;
+    --white: #FFFFFF;
+    --text-dark: #0F1923;
+    --text-mid: #3A4A5C;
+    --text-soft: #7E8FA0;
+    --border: #E4DDD2;
+    --green: #1B7A3E;
+    --green-bg: #EAF5EF;
+    --orange: #C45C00;
+    --orange-bg: #FFF0E0;
+    --red: #B92B2B;
+    --red-bg: #FDEAEA;
+    --blue-bg: #EBF2FF;
+    --card-shadow: 0 2px 16px rgba(0,0,0,0.07);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family: 'Mulish', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ══ SIDEBAR ══ */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--sidebar-bg);
+    position: fixed; left:0; top:0; bottom:0;
+    display: flex; flex-direction: column;
+    z-index: 200;
+    border-right: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .sidebar-brand {
+    padding: 24px 22px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .sb-logo {
+    display: flex; align-items: center; gap: 11px;
+    text-decoration: none;
+  }
+  .sb-wheel {
+    width: 36px; height: 36px; background: var(--gold);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    position: relative; flex-shrink: 0;
+    animation: spin-slow 20s linear infinite;
+  }
+  .sb-wheel::before {
+    content:''; position:absolute;
+    width:13px; height:13px;
+    background: var(--sidebar-bg); border-radius:50%;
+  }
+  @keyframes spin-slow { to { transform:rotate(360deg); } }
+  .sb-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem; font-weight: 800;
+    color: var(--white);
+  }
+  .sb-title span { color: var(--gold-light); }
+  .sb-sub {
+    font-size: 0.62rem; color: rgba(255,255,255,0.35);
+    letter-spacing: 1.2px; text-transform: uppercase; margin-top: 2px;
+  }
+
+  /* DRR profile chip */
+  .drr-chip {
+    margin: 16px 16px 4px;
+    background: rgba(200,150,12,0.12);
+    border: 1px solid rgba(200,150,12,0.25);
+    border-radius: 10px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .drr-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), #8B6000);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+    border: 2px solid rgba(200,150,12,0.4);
+  }
+  .drr-name {
+    font-size: 0.82rem; font-weight: 700;
+    color: var(--white); line-height: 1.2;
+  }
+  .drr-role {
+    font-size: 0.65rem; color: var(--gold-light);
+    text-transform: uppercase; letter-spacing: 0.8px; margin-top: 2px;
+  }
+
+  /* Nav */
+  .sidebar-nav {
+    flex: 1; padding: 12px 10px;
+    overflow-y: auto;
+  }
+  .nav-section-label {
+    font-size: 0.62rem; font-weight: 700;
+    color: rgba(255,255,255,0.25);
+    text-transform: uppercase; letter-spacing: 1.5px;
+    padding: 14px 12px 6px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 14px; border-radius: 8px;
+    cursor: pointer; transition: all 0.2s;
+    margin-bottom: 2px; text-decoration: none;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.07); }
+  .nav-item.active { background: rgba(0,63,135,0.5); }
+  .nav-icon { font-size: 1rem; flex-shrink: 0; width: 20px; text-align: center; }
+  .nav-label {
+    font-size: 0.85rem; font-weight: 600;
+    color: rgba(255,255,255,0.7);
+  }
+  .nav-item.active .nav-label { color: var(--white); }
+  .nav-badge {
+    margin-left: auto; background: var(--red);
+    color: var(--white); font-size: 0.65rem; font-weight: 800;
+    padding: 2px 7px; border-radius: 100px; min-width: 20px; text-align: center;
+  }
+  .nav-badge.gold { background: var(--gold); color: var(--rotary-dark); }
+
+  .sidebar-footer {
+    padding: 16px; border-top: 1px solid rgba(255,255,255,0.07);
+  }
+  .logout-btn {
+    width: 100%; padding: 10px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; color: rgba(255,255,255,0.6);
+    font-family: 'Mulish', sans-serif; font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .logout-btn:hover { background: rgba(255,255,255,0.1); color: var(--white); }
+
+  /* ══ MAIN AREA ══ */
+  .main-area {
+    margin-left: var(--sidebar-w);
+    flex: 1; min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+
+  /* Top header */
+  .top-header {
+    position: sticky; top: 0; z-index: 100;
+    height: var(--header-h);
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 32px; gap: 20px;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+  }
+  .header-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--text-dark);
+  }
+  .header-subtitle {
+    font-size: 0.78rem; color: var(--text-soft); margin-top: 1px;
+  }
+  .header-spacer { flex: 1; }
+  .header-search {
+    position: relative;
+  }
+  .header-search input {
+    padding: 8px 14px 8px 36px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-family: 'Mulish', sans-serif; font-size: 0.85rem;
+    color: var(--text-dark); background: var(--cream);
+    outline: none; width: 220px; transition: all 0.2s;
+  }
+  .header-search input:focus {
+    border-color: var(--rotary-blue); background: var(--white);
+    box-shadow: 0 0 0 3px rgba(0,63,135,0.08);
+  }
+  .header-search svg {
+    position: absolute; left: 10px; top: 50%;
+    transform: translateY(-50%); color: var(--text-soft);
+  }
+  .notif-btn {
+    width: 38px; height: 38px; border-radius: 9px;
+    border: 1.5px solid var(--border); background: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1.1rem; position: relative;
+    transition: all 0.2s;
+  }
+  .notif-btn:hover { border-color: var(--rotary-blue); }
+  .notif-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--red); border: 2px solid var(--white);
+  }
+  .header-date {
+    font-size: 0.78rem; color: var(--text-soft);
+    background: var(--cream); padding: 6px 12px;
+    border-radius: 6px; border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  /* ══ CONTENT ══ */
+  .content {
+    padding: 28px 32px;
+    flex: 1;
+  }
+
+  /* Welcome bar */
+  .welcome-bar {
+    background: linear-gradient(135deg, var(--rotary-dark) 0%, var(--rotary-blue) 60%, #1565C0 100%);
+    border-radius: 14px; padding: 24px 30px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 28px; position: relative; overflow: hidden;
+  }
+  .welcome-bar::before {
+    content:'';
+    position: absolute; inset:0;
+    background: radial-gradient(circle at 80% 50%, rgba(200,150,12,0.15) 0%, transparent 60%);
+  }
+  .welcome-bar::after {
+    content:'';
+    position: absolute;
+    background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    inset: 0;
+  }
+  .welcome-left { position: relative; z-index: 1; }
+  .welcome-greeting {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem; font-weight: 700;
+    color: var(--white); margin-bottom: 4px;
+  }
+  .welcome-greeting span { color: var(--gold-light); }
+  .welcome-desc {
+    font-size: 0.85rem; color: rgba(255,255,255,0.65);
+    font-weight: 400;
+  }
+  .welcome-right {
+    position: relative; z-index: 1;
+    display: flex; gap: 16px;
+  }
+  .welcome-stat {
+    text-align: center; background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px; padding: 14px 20px;
+    min-width: 90px;
+  }
+  .welcome-stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem; font-weight: 800;
+    color: var(--gold-light); line-height: 1;
+  }
+  .welcome-stat-label {
+    font-size: 0.65rem; color: rgba(255,255,255,0.55);
+    text-transform: uppercase; letter-spacing: 0.8px; margin-top: 4px;
+  }
+
+  /* ══ KPI CARDS ══ */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px; margin-bottom: 28px;
+  }
+  .kpi-card {
+    background: var(--white);
+    border-radius: 12px; padding: 20px 22px;
+    box-shadow: var(--card-shadow);
+    border: 1.5px solid var(--border);
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: card-in 0.4s ease both;
+  }
+  .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,0.1); }
+  .kpi-card::before {
+    content:''; position:absolute;
+    top:0; left:0; right:0; height:3px;
+  }
+  .kpi-card.blue::before { background: var(--rotary-blue); }
+  .kpi-card.gold::before { background: var(--gold); }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.red::before { background: var(--red); }
+
+  @keyframes card-in {
+    from { opacity:0; transform:translateY(20px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  .kpi-card:nth-child(1) { animation-delay:0.05s; }
+  .kpi-card:nth-child(2) { animation-delay:0.1s; }
+  .kpi-card:nth-child(3) { animation-delay:0.15s; }
+  .kpi-card:nth-child(4) { animation-delay:0.2s; }
+
+  .kpi-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+  .kpi-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+  }
+  .kpi-icon.blue { background: var(--blue-bg); }
+  .kpi-icon.gold { background: var(--gold-pale); }
+  .kpi-icon.green { background: var(--green-bg); }
+  .kpi-icon.red { background: var(--red-bg); }
+  .kpi-trend {
+    font-size: 0.72rem; font-weight: 700;
+    padding: 4px 8px; border-radius: 6px;
+  }
+  .kpi-trend.up { background: var(--green-bg); color: var(--green); }
+  .kpi-trend.down { background: var(--red-bg); color: var(--red); }
+  .kpi-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.2rem; font-weight: 800;
+    color: var(--text-dark); line-height: 1;
+    margin-bottom: 4px;
+  }
+  .kpi-label { font-size: 0.8rem; color: var(--text-soft); font-weight: 500; }
+  .kpi-bar {
+    height: 4px; background: var(--border); border-radius: 2px;
+    margin-top: 14px; overflow: hidden;
+  }
+  .kpi-bar-fill {
+    height: 100%; border-radius: 2px; transition: width 1.2s ease;
+  }
+  .blue .kpi-bar-fill { background: var(--rotary-blue); }
+  .gold .kpi-bar-fill { background: var(--gold); }
+  .green .kpi-bar-fill { background: var(--green); }
+  .red .kpi-bar-fill { background: var(--red); }
+
+  /* ══ TWO COLUMN LAYOUT ══ */
+  .two-col { display: grid; grid-template-columns: 1fr 380px; gap: 20px; margin-bottom: 24px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+
+  /* ══ PANEL ══ */
+  .panel {
+    background: var(--white); border-radius: 12px;
+    border: 1.5px solid var(--border);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 18px 22px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem; font-weight: 700;
+    color: var(--text-dark);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-action {
+    font-size: 0.78rem; color: var(--rotary-blue);
+    font-weight: 700; cursor: pointer; text-decoration: none;
+    background: var(--blue-bg); padding: 5px 12px;
+    border-radius: 6px; transition: all 0.2s;
+  }
+  .panel-action:hover { background: rgba(0,63,135,0.12); }
+
+  /* ══ PENDING APPROVALS TABLE ══ */
+  .approvals-table { width: 100%; border-collapse: collapse; }
+  .approvals-table th {
+    font-size: 0.68rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--text-soft); text-align: left;
+    padding: 10px 16px;
+    background: #FAFAF7;
+    border-bottom: 1px solid var(--border);
+  }
+  .approvals-table td {
+    padding: 13px 16px;
+    font-size: 0.83rem; color: var(--text-mid);
+    border-bottom: 1px solid #F0EDE8;
+    vertical-align: middle;
+  }
+  .approvals-table tr:last-child td { border-bottom: none; }
+  .approvals-table tr:hover td { background: #FAFAF7; }
+
+  .book-cell { display:flex; align-items:center; gap:10px; }
+  .book-thumb {
+    width: 32px; height: 40px; border-radius: 3px 6px 6px 3px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; flex-shrink: 0;
+  }
+  .book-cell-name { font-weight: 700; color: var(--text-dark); font-size:0.83rem; }
+  .book-cell-sub { font-size:0.7rem; color:var(--text-soft); margin-top:1px; }
+
+  .requester-cell { display:flex; flex-direction:column; }
+  .req-name { font-weight: 600; color:var(--text-dark); }
+  .req-club { font-size:0.7rem; color:var(--text-soft); margin-top:1px; }
+
+  .priority-badge {
+    font-size: 0.65rem; font-weight: 800; letter-spacing: 0.5px;
+    text-transform: uppercase; padding: 3px 8px; border-radius: 5px;
+  }
+  .p-high { background: var(--red-bg); color: var(--red); }
+  .p-med { background: var(--orange-bg); color: var(--orange); }
+  .p-low { background: var(--green-bg); color: var(--green); }
+
+  .action-btns { display:flex; gap:6px; }
+  .btn-approve {
+    padding: 5px 12px; border-radius: 6px;
+    background: var(--green-bg); color: var(--green);
+    border: 1px solid rgba(27,122,62,0.2);
+    font-family: 'Mulish', sans-serif; font-size: 0.75rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-approve:hover { background: var(--green); color: var(--white); }
+  .btn-reject {
+    padding: 5px 12px; border-radius: 6px;
+    background: var(--red-bg); color: var(--red);
+    border: 1px solid rgba(185,43,43,0.2);
+    font-family: 'Mulish', sans-serif; font-size: 0.75rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-reject:hover { background: var(--red); color: var(--white); }
+
+  /* ══ ACTIVITY FEED ══ */
+  .activity-list { padding: 8px 0; }
+  .activity-item {
+    display: flex; gap: 12px; padding: 12px 20px;
+    border-bottom: 1px solid #F0EDE8; transition: background 0.2s;
+    cursor: default;
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-item:hover { background: #FAFAF7; }
+  .act-dot {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; flex-shrink: 0; margin-top: 2px;
+  }
+  .act-dot.donated { background: var(--blue-bg); }
+  .act-dot.approved { background: var(--green-bg); }
+  .act-dot.shipped { background: var(--gold-pale); }
+  .act-dot.returned { background: var(--orange-bg); }
+  .act-dot.joined { background: #F3E5F5; }
+  .act-text { font-size: 0.82rem; color: var(--text-mid); line-height: 1.5; }
+  .act-text strong { color: var(--text-dark); font-weight: 700; }
+  .act-time { font-size: 0.7rem; color: var(--text-soft); margin-top: 3px; }
+
+  /* ══ DISTRICT CLUBS MINI LIST ══ */
+  .club-list { padding: 0; }
+  .club-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 20px; border-bottom: 1px solid #F0EDE8;
+    transition: background 0.2s; cursor: pointer;
+  }
+  .club-item:last-child { border-bottom: none; }
+  .club-item:hover { background: #FAFAF7; }
+  .club-rank {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem; font-weight: 800;
+    color: var(--text-soft); width: 20px; text-align: center; flex-shrink: 0;
+  }
+  .club-color {
+    width: 8px; height: 36px; border-radius: 4px; flex-shrink: 0;
+  }
+  .club-info { flex: 1; }
+  .club-name { font-size: 0.83rem; font-weight: 700; color: var(--text-dark); }
+  .club-district { font-size: 0.7rem; color: var(--text-soft); margin-top: 1px; }
+  .club-count {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 800; color: var(--rotary-blue);
+  }
+  .club-count-label { font-size: 0.65rem; color: var(--text-soft); text-align: right; }
+
+  /* ══ MINI DONUT CHART (CSS) ══ */
+  .donut-wrap {
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; gap: 20px;
+  }
+  .donut {
+    width: 110px; height: 110px; border-radius: 50%;
+    background: conic-gradient(
+      var(--green) 0% 54%,
+      var(--gold) 54% 72%,
+      var(--red) 72% 83%,
+      #CBD5E0 83% 100%
+    );
+    display: flex; align-items: center; justify-content: center;
+    position: relative; flex-shrink: 0;
+  }
+  .donut::before {
+    content:''; position:absolute;
+    width: 72px; height: 72px; background: var(--white);
+    border-radius: 50%;
+  }
+  .donut-center {
+    position: relative; z-index:1; text-align: center;
+  }
+  .donut-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem; font-weight: 800; color: var(--text-dark);
+  }
+  .donut-sub { font-size: 0.55rem; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.5px; }
+  .donut-legend { display:flex; flex-direction:column; gap:8px; }
+  .legend-item { display:flex; align-items:center; gap:7px; font-size:0.75rem; color:var(--text-mid); }
+  .legend-dot { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+
+  /* ══ COURIER STATUS ══ */
+  .courier-list { padding: 0; }
+  .courier-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 13px 20px; border-bottom: 1px solid #F0EDE8;
+  }
+  .courier-item:last-child { border-bottom: none; }
+  .courier-id {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem; font-weight: 800;
+    color: var(--rotary-blue); background: var(--blue-bg);
+    padding: 3px 8px; border-radius: 5px; flex-shrink: 0;
+  }
+  .courier-info { flex:1; }
+  .courier-book { font-size:0.82rem; font-weight:700; color:var(--text-dark); }
+  .courier-route { font-size:0.7rem; color:var(--text-soft); margin-top:2px; }
+  .courier-status {
+    font-size:0.7rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.5px; padding:4px 10px; border-radius:6px; white-space:nowrap;
+  }
+  .cs-transit { background:var(--gold-pale); color:var(--orange); }
+  .cs-delivered { background:var(--green-bg); color:var(--green); }
+  .cs-pickup { background:var(--blue-bg); color:var(--rotary-blue); }
+
+  /* ══ QUICK ACTIONS ══ */
+  .quick-actions {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 24px;
+  }
+  .qa-btn {
+    background: var(--white); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 16px 14px;
+    text-align: center; cursor: pointer; transition: all 0.2s;
+    text-decoration: none; display: block;
+  }
+  .qa-btn:hover {
+    border-color: var(--rotary-blue);
+    box-shadow: 0 4px 16px rgba(0,63,135,0.1);
+    transform: translateY(-2px);
+  }
+  .qa-icon { font-size: 1.6rem; margin-bottom: 8px; }
+  .qa-label { font-size: 0.78rem; font-weight: 700; color: var(--text-mid); }
+
+  /* ══ TOAST ══ */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+    background: var(--sidebar-bg); color: var(--white);
+    padding: 13px 20px; border-radius: 10px;
+    font-size: 0.85rem; font-weight: 600;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    border-left: 4px solid var(--gold);
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    max-width: 340px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Responsive */
+  @media (max-width: 1200px) {
+    .kpi-grid { grid-template-columns: repeat(2,1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    .three-col { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main-area { margin-left: 0; }
+    .quick-actions { grid-template-columns: repeat(2,1fr); }
+    .welcome-right { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a href="bookbridge-landing.html" class="sb-logo">
+      <div class="sb-wheel"></div>
+      <div>
+        <div class="sb-title">Book<span>Bridge</span></div>
+        <div class="sb-sub">RID MMM · Tamil Nadu</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="drr-chip">
+    <div class="drr-avatar">⭐</div>
+    <div>
+      <div class="drr-name">Rtn. Harish</div>
+      <div class="drr-role">DRR · RID 3000 · 2026–27</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item active" href="#">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Dashboard</span>
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">✅</span>
+      <span class="nav-label">Pending Approvals</span>
+      <span class="nav-badge">7</span>
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">📚</span>
+      <span class="nav-label">All Books</span>
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">📦</span>
+      <span class="nav-label">Courier Tracking</span>
+      <span class="nav-badge gold">3</span>
+    </a>
+
+    <div class="nav-section-label">Network</div>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">🤝</span>
+      <span class="nav-label">Rotaract Clubs</span>
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">🎓</span>
+      <span class="nav-label">Students</span>
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">🗺️</span>
+      <span class="nav-label">District Map</span>
+    </a>
+
+    <div class="nav-section-label">Reports</div>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Analytics</span>
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">📄</span>
+      <span class="nav-label">Reports</span>
+    </a>
+    <a class="nav-item" href="#">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-label">Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="alert('Logging out…')">
+      🚪 Sign Out
+    </button>
+  </div>
+</aside>
+
+<!-- ══ MAIN AREA ══ -->
+<div class="main-area">
+
+  <!-- TOP HEADER -->
+  <header class="top-header">
+    <div>
+      <div class="header-title">DRR Command Centre</div>
+      <div class="header-subtitle">BookBridge · RID 3000 District Overview</div>
+    </div>
+    <div class="header-spacer"></div>
+    <div class="header-search">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" placeholder="Search books, students…">
+    </div>
+    <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+    <div class="header-date" id="headerDate"></div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- Welcome bar -->
+    <div class="welcome-bar">
+      <div class="welcome-left">
+        <div class="welcome-greeting">Good morning, <span>Rtn. Harish</span> ⭐</div>
+        <div class="welcome-desc">You have 7 pending book approvals and 3 active courier dispatches today.</div>
+      </div>
+      <div class="welcome-right">
+        <div class="welcome-stat">
+          <div class="welcome-stat-num">7</div>
+          <div class="welcome-stat-label">Pending</div>
+        </div>
+        <div class="welcome-stat">
+          <div class="welcome-stat-num">3</div>
+          <div class="welcome-stat-label">In Transit</div>
+        </div>
+        <div class="welcome-stat">
+          <div class="welcome-stat-num">183</div>
+          <div class="welcome-stat-label">Clubs</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card blue">
+        <div class="kpi-top">
+          <div class="kpi-icon blue">📚</div>
+          <span class="kpi-trend up">↑ 12%</span>
+        </div>
+        <div class="kpi-num" id="kpi1">0</div>
+        <div class="kpi-label">Total Books Listed</div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" style="width:0%" id="kb1"></div></div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-top">
+          <div class="kpi-icon gold">✅</div>
+          <span class="kpi-trend up">↑ 8%</span>
+        </div>
+        <div class="kpi-num" id="kpi2">0</div>
+        <div class="kpi-label">Books Distributed</div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" style="width:0%" id="kb2"></div></div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-top">
+          <div class="kpi-icon green">🎓</div>
+          <span class="kpi-trend up">↑ 23%</span>
+        </div>
+        <div class="kpi-num" id="kpi3">0</div>
+        <div class="kpi-label">Students Registered</div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" style="width:0%" id="kb3"></div></div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-top">
+          <div class="kpi-icon red">⏳</div>
+          <span class="kpi-trend down">Needs Review</span>
+        </div>
+        <div class="kpi-num" id="kpi4">0</div>
+        <div class="kpi-label">Pending Approvals</div>
+        <div class="kpi-bar"><div class="kpi-bar-fill" style="width:0%" id="kb4"></div></div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <a class="qa-btn" href="#" onclick="showToast('📚 Opening book list…')">
+        <div class="qa-icon">📋</div>
+        <div class="qa-label">View All Books</div>
+      </a>
+      <a class="qa-btn" href="#" onclick="showToast('✅ Opening approvals…')">
+        <div class="qa-icon">✅</div>
+        <div class="qa-label">Approve Requests</div>
+      </a>
+      <a class="qa-btn" href="#" onclick="showToast('📊 Generating report…')">
+        <div class="qa-icon">📊</div>
+        <div class="qa-label">District Report</div>
+      </a>
+      <a class="qa-btn" href="#" onclick="showToast('📢 Opening broadcast…')">
+        <div class="qa-icon">📢</div>
+        <div class="qa-label">Broadcast Alert</div>
+      </a>
+    </div>
+
+    <!-- Pending Approvals + Activity -->
+    <div class="two-col">
+
+      <!-- Approvals table -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">⏳ Pending Approvals <span style="background:var(--red-bg);color:var(--red);font-size:0.7rem;padding:2px 8px;border-radius:100px;margin-left:6px;font-family:'Mulish'">7 Waiting</span></div>
+          <a class="panel-action" href="#">View All</a>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="approvals-table">
+            <thead>
+              <tr>
+                <th>Book</th>
+                <th>Requested By</th>
+                <th>Priority</th>
+                <th>Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="approvalsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Activity feed -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🔔 Live Activity</div>
+          <a class="panel-action" href="#">All</a>
+        </div>
+        <div class="activity-list" id="activityFeed"></div>
+      </div>
+
+    </div>
+
+    <!-- Bottom 3 col -->
+    <div class="three-col">
+
+      <!-- Book status donut -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📊 Book Status</div>
+        </div>
+        <div class="donut-wrap">
+          <div class="donut">
+            <div class="donut-center">
+              <div class="donut-num">342</div>
+              <div class="donut-sub">Total</div>
+            </div>
+          </div>
+          <div class="donut-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Available (185)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Requested (61)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>In Transit (38)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#CBD5E0"></div>Returned (58)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top clubs -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🏆 Top Donating Clubs</div>
+          <a class="panel-action" href="#">All Clubs</a>
+        </div>
+        <div class="club-list" id="clubList"></div>
+      </div>
+
+      <!-- Courier status -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🚚 Active Deliveries</div>
+          <a class="panel-action" href="#">Track All</a>
+        </div>
+        <div class="courier-list" id="courierList"></div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span>✅</span>
+  <span id="toastMsg">Action completed.</span>
+</div>
+
+<script>
+// ── Date ──
+const d = new Date();
+document.getElementById('headerDate').textContent =
+  d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+// ── Animate KPI counters ──
+function animateCount(id, target, barId, pct, delay) {
+  setTimeout(() => {
+    let n = 0; const step = Math.ceil(target / 60);
+    const el = document.getElementById(id);
+    const bar = document.getElementById(barId);
+    const timer = setInterval(() => {
+      n = Math.min(n + step, target);
+      el.textContent = n.toLocaleString();
+      if (n >= target) { clearInterval(timer); }
+    }, 20);
+    if (bar) setTimeout(() => { bar.style.width = pct + '%'; bar.style.transition = 'width 1.2s ease'; }, 100);
+  }, delay);
+}
+animateCount('kpi1', 342, 'kb1', 78, 300);
+animateCount('kpi2', 184, 'kb2', 54, 400);
+animateCount('kpi3', 1247, 'kb3', 89, 500);
+animateCount('kpi4', 7, 'kb4', 35, 600);
+
+// ── Approvals data ──
+const APPROVALS = [
+  { book:'Engineering Mathematics', subject:'Engineering · 1st Yr', requester:'Arun M.', club:'NIT Trichy RC', priority:'high', date:'Today, 9:12 AM', spine:'#1565C0' },
+  { book:'Gray\'s Anatomy', subject:'Medical · 2nd Yr', requester:'Priya S.', club:'Madurai Med RC', priority:'high', date:'Today, 8:45 AM', spine:'#2E7D32' },
+  { book:'Data Structures', subject:'Engineering · 2nd Yr', requester:'Vijay R.', club:'PSNA College RC', priority:'med', date:'Yesterday', spine:'#6A1B9A' },
+  { book:'Financial Accounting', subject:'Commerce · 3rd Yr', requester:'Deepa K.', club:'Karur Arts RC', priority:'med', date:'Yesterday', spine:'#E65100' },
+  { book:'பொதுத்தமிழ் 12th', subject:'School · Std 12', requester:'Ravi T.', club:'Holy Cross RC', priority:'low', date:'2 days ago', spine:'#00695C' },
+];
+
+const tbody = document.getElementById('approvalsBody');
+APPROVALS.forEach((a,i) => {
+  const pClass = {high:'p-high',med:'p-med',low:'p-low'}[a.priority];
+  const pLabel = {high:'High',med:'Medium',low:'Low'}[a.priority];
+  tbody.innerHTML += `
+    <tr id="row${i}">
+      <td>
+        <div class="book-cell">
+          <div class="book-thumb" style="background:${a.spine}20;border-left:3px solid ${a.spine}">
+            📚
+          </div>
+          <div>
+            <div class="book-cell-name">${a.book}</div>
+            <div class="book-cell-sub">${a.subject}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="requester-cell">
+          <div class="req-name">${a.requester}</div>
+          <div class="req-club">${a.club}</div>
+        </div>
+      </td>
+      <td><span class="priority-badge ${pClass}">${pLabel}</span></td>
+      <td style="font-size:0.75rem;color:var(--text-soft)">${a.date}</td>
+      <td>
+        <div class="action-btns">
+          <button class="btn-approve" onclick="handleApprove(${i},'${a.requester}','${a.book}')">Approve</button>
+          <button class="btn-reject" onclick="handleReject(${i})">Reject</button>
+        </div>
+      </td>
+    </tr>`;
+});
+
+function handleApprove(i, name, book) {
+  const row = document.getElementById('row'+i);
+  if (row) row.style.opacity = '0.4';
+  showToast(`✅ Approved! "${book}" → ${name}. Courier notified.`);
+}
+function handleReject(i) {
+  const row = document.getElementById('row'+i);
+  if (row) row.style.opacity = '0.4';
+  showToast('❌ Request rejected and student notified.');
+}
+
+// ── Activity feed ──
+const ACTIVITIES = [
+  { type:'approved', icon:'✅', dot:'approved', text:'<strong>Arun M.</strong> request approved — <strong>Engg Maths</strong>', time:'2 min ago' },
+  { type:'donated', icon:'📥', dot:'donated', text:'<strong>Sowmya R.</strong> donated 3 books via <strong>Anna Univ RC</strong>', time:'15 min ago' },
+  { type:'shipped', icon:'🚚', dot:'shipped', text:'Courier picked up <strong>Gray\'s Anatomy</strong> from <strong>Madurai Med RC</strong>', time:'1 hr ago' },
+  { type:'returned', icon:'🔄', dot:'returned', text:'<strong>Kiran P.</strong> returned <strong>Data Structures</strong> successfully', time:'2 hr ago' },
+  { type:'joined', icon:'🎓', dot:'joined', text:'New student <strong>Meena L.</strong> registered from <strong>PSNA College RC</strong>', time:'3 hr ago' },
+  { type:'donated', icon:'📥', dot:'donated', text:'<strong>Bharathi RC</strong> listed 5 new books for distribution', time:'5 hr ago' },
+];
+const feed = document.getElementById('activityFeed');
+ACTIVITIES.forEach(a => {
+  feed.innerHTML += `
+    <div class="activity-item">
+      <div class="act-dot ${a.dot}">${a.icon}</div>
+      <div>
+        <div class="act-text">${a.text}</div>
+        <div class="act-time">${a.time}</div>
+      </div>
+    </div>`;
+});
+
+// ── Top clubs ──
+const CLUBS = [
+  { name:'NIT Trichy Rotaract', district:'Trichy', count:48, color:'#003F87' },
+  { name:'Anna Univ RC', district:'Madurai', count:35, color:'#2E7D32' },
+  { name:'PSNA College RC', district:'Dindigul', count:27, color:'#E65100' },
+  { name:'Holy Cross RC', district:'Trichy', count:22, color:'#6A1B9A' },
+  { name:'Bharathidasan Engg RC', district:'Trichy', count:19, color:'#C8960C' },
+];
+const clubList = document.getElementById('clubList');
+CLUBS.forEach((c,i) => {
+  clubList.innerHTML += `
+    <div class="club-item">
+      <div class="club-rank">#${i+1}</div>
+      <div class="club-color" style="background:${c.color}"></div>
+      <div class="club-info">
+        <div class="club-name">${c.name}</div>
+        <div class="club-district">${c.district}</div>
+      </div>
+      <div>
+        <div class="club-count">${c.count}</div>
+        <div class="club-count-label">books</div>
+      </div>
+    </div>`;
+});
+
+// ── Courier status ──
+const COURIERS = [
+  { id:'BB-2847', book:'Engg Mathematics', route:'Trichy → Karur', status:'transit', label:'In Transit' },
+  { id:'BB-2841', book:'Gray\'s Anatomy', route:'Madurai → Theni', status:'transit', label:'In Transit' },
+  { id:'BB-2836', book:'Data Structures', route:'Dindigul → Trichy', status:'delivered', label:'Delivered' },
+  { id:'BB-2831', book:'பொதுத்தமிழ் 12th', route:'Trichy → Perambalur', status:'pickup', label:'Awaiting Pickup' },
+  { id:'BB-2828', book:'Financial Accounting', route:'Karur → Madurai', status:'delivered', label:'Delivered' },
+];
+const cList = document.getElementById('courierList');
+COURIERS.forEach(c => {
+  const sc = {transit:'cs-transit', delivered:'cs-delivered', pickup:'cs-pickup'}[c.status];
+  cList.innerHTML += `
+    <div class="courier-item">
+      <div class="courier-id">${c.id}</div>
+      <div class="courier-info">
+        <div class="courier-book">${c.book}</div>
+        <div class="courier-route">${c.route}</div>
+      </div>
+      <span class="courier-status ${sc}">${c.label}</span>
+    </div>`;
+});
+
+// ── Toast ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 4000);
+}
+</script>
+</body>
+</html>

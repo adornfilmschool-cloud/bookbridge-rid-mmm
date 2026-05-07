@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAQ – BookBridge RID MMM</title>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,400;0,600;0,700;1,400&family=Epilogue:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold:#C8960C; --gold-l:#F0C040; --gold-p:#FEF9E7;
+    --blue:#003F87; --dark:#00245A; --ink:#0F1923;
+    --cream:#FAF7F2; --white:#FFFFFF; --soft:#6B7A8D; --border:#E5DDD0;
+    --green:#1B7A3E; --green-bg:#EAF5EF;
+    --red:#B92B2B; --red-bg:#FDEAEA;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Epilogue',sans-serif;background:var(--cream);color:var(--ink);}
+
+  nav{
+    position:fixed;top:0;width:100%;z-index:200;
+    background:rgba(0,36,90,0.97);backdrop-filter:blur(12px);
+    border-bottom:2px solid var(--gold);height:64px;
+    display:flex;align-items:center;padding:0 48px;gap:0;
+  }
+  .nw{width:32px;height:32px;background:var(--gold);border-radius:50%;
+    position:relative;flex-shrink:0;animation:sp 20s linear infinite;margin-right:12px;}
+  .nw::before{content:'';position:absolute;width:11px;height:11px;
+    background:var(--dark);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);}
+  @keyframes sp{to{transform:rotate(360deg);}}
+  .nb{font-family:'Bitter',serif;font-size:1.2rem;font-weight:700;
+    color:var(--white);text-decoration:none;margin-right:auto;}
+  .nb span{color:var(--gold-l);}
+  .nl{display:flex;gap:6px;list-style:none;}
+  .nl a{color:rgba(255,255,255,0.7);text-decoration:none;font-size:0.78rem;
+    font-weight:500;letter-spacing:0.6px;text-transform:uppercase;
+    padding:6px 11px;border-radius:5px;transition:all 0.2s;}
+  .nl a:hover{color:var(--gold-l);background:rgba(255,255,255,0.06);}
+  .nl a.act{color:var(--gold-l);}
+  .ncta{background:var(--gold)!important;color:var(--dark)!important;font-weight:700!important;margin-left:8px;}
+
+  /* HERO */
+  .hero{
+    background:linear-gradient(140deg,var(--dark) 0%,var(--blue) 100%);
+    padding:140px 48px 80px;text-align:center;position:relative;overflow:hidden;
+  }
+  .hero::before{content:'';position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 60%,rgba(200,150,12,0.18) 0%,transparent 55%);}
+  .hero::after{content:'';position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);
+    background-size:44px 44px;}
+  .hi{position:relative;z-index:1;max-width:680px;margin:0 auto;}
+  .hbadge{display:inline-flex;align-items:center;gap:8px;
+    background:rgba(200,150,12,0.15);border:1px solid rgba(200,150,12,0.3);
+    border-radius:100px;padding:5px 16px;margin-bottom:20px;
+    font-size:0.7rem;color:var(--gold-l);font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+  .hdot{width:6px;height:6px;background:var(--gold-l);border-radius:50%;animation:p 2s ease-in-out infinite;}
+  @keyframes p{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(1.6)}}
+  .htitle{font-family:'Bitter',serif;font-size:clamp(2.2rem,5vw,3.5rem);
+    font-weight:700;color:var(--white);line-height:1.15;margin-bottom:14px;}
+  .htitle em{color:var(--gold-l);font-style:italic;}
+  .hsub{font-size:1rem;color:rgba(255,255,255,0.6);line-height:1.7;
+    font-weight:300;margin-bottom:28px;}
+
+  /* SEARCH */
+  .faq-search{
+    max-width:520px;margin:0 auto 0;position:relative;z-index:1;
+  }
+  .faq-search input{
+    width:100%;padding:14px 50px 14px 20px;
+    border-radius:10px;border:none;
+    font-family:'Epilogue',sans-serif;font-size:0.95rem;
+    color:var(--ink);background:var(--white);
+    box-shadow:0 4px 24px rgba(0,0,0,0.2);outline:none;
+  }
+  .faq-search::after{
+    content:'🔍';position:absolute;right:16px;top:50%;
+    transform:translateY(-50%);font-size:1rem;pointer-events:none;
+  }
+
+  /* CATEGORIES TAB */
+  .cat-bar{
+    display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+    padding:36px 48px 0;max-width:1100px;margin:0 auto;
+  }
+  .cat-btn{
+    padding:8px 18px;border-radius:100px;
+    border:1.5px solid var(--border);background:var(--white);
+    font-family:'Epilogue',sans-serif;font-size:0.8rem;font-weight:600;
+    color:var(--soft);cursor:pointer;transition:all 0.2s;
+  }
+  .cat-btn:hover{border-color:var(--blue);color:var(--blue);}
+  .cat-btn.active{background:var(--blue);border-color:var(--blue);color:var(--white);}
+
+  /* FAQ GRID */
+  .faq-wrap{max-width:900px;margin:0 auto;padding:40px 48px 80px;}
+  .faq-section{margin-bottom:48px;}
+  .fs-title{
+    font-family:'Bitter',serif;font-size:1.3rem;font-weight:700;
+    color:var(--dark);margin-bottom:20px;
+    display:flex;align-items:center;gap:10px;
+    padding-bottom:12px;border-bottom:2px solid var(--border);
+  }
+  .faq-item{
+    background:var(--white);border-radius:10px;
+    border:1.5px solid var(--border);margin-bottom:10px;
+    overflow:hidden;transition:box-shadow 0.2s;
+  }
+  .faq-item:hover{box-shadow:0 4px 18px rgba(0,0,0,0.07);}
+  .faq-item.open{border-color:var(--blue);}
+  .faq-q{
+    padding:18px 22px;display:flex;justify-content:space-between;
+    align-items:flex-start;cursor:pointer;gap:16px;
+  }
+  .fq-text{font-size:0.92rem;font-weight:700;color:var(--ink);line-height:1.4;}
+  .fq-ico{
+    width:28px;height:28px;border-radius:50%;
+    background:var(--cream);border:1.5px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    font-size:0.9rem;flex-shrink:0;transition:all 0.25s;
+    color:var(--blue);font-weight:700;
+  }
+  .faq-item.open .fq-ico{background:var(--blue);color:var(--white);transform:rotate(45deg);}
+  .faq-a{
+    max-height:0;overflow:hidden;
+    transition:max-height 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+  .faq-item.open .faq-a{max-height:400px;}
+  .fa-inner{
+    padding:0 22px 18px;
+    font-size:0.88rem;color:var(--soft);line-height:1.75;
+    border-top:1px solid var(--border);padding-top:14px;
+  }
+  .fa-inner strong{color:var(--ink);}
+  .fa-tag{
+    display:inline-block;margin-top:10px;
+    font-size:0.65rem;font-weight:700;text-transform:uppercase;
+    letter-spacing:0.5px;padding:3px 9px;border-radius:4px;
+    background:var(--green-bg);color:var(--green);
+  }
+  .fa-tag.info{background:#EBF2FF;color:var(--blue);}
+  .fa-tag.warn{background:var(--gold-p);color:#7A5C00;}
+
+  /* STILL HAVE Q */
+  .still-wrap{
+    background:linear-gradient(135deg,var(--dark),var(--blue));
+    border-radius:16px;padding:40px;text-align:center;
+    margin:0 48px 80px;max-width:900px;margin-left:auto;margin-right:auto;
+    position:relative;overflow:hidden;
+  }
+  .still-wrap::before{content:'';position:absolute;inset:0;
+    background:radial-gradient(circle at 30% 50%,rgba(200,150,12,0.15) 0%,transparent 55%);}
+  .still-wrap>*{position:relative;z-index:1;}
+  .sw-title{font-family:'Bitter',serif;font-size:1.8rem;font-weight:700;
+    color:var(--white);margin-bottom:8px;}
+  .sw-desc{font-size:0.88rem;color:rgba(255,255,255,0.6);margin-bottom:22px;font-weight:300;}
+  .sw-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  .bg{background:var(--gold);color:var(--dark);padding:10px 24px;
+    border-radius:7px;font-weight:700;font-size:0.88rem;
+    text-decoration:none;transition:all 0.2s;}
+  .bg:hover{background:var(--gold-l);transform:translateY(-1px);}
+  .bo{border:1.5px solid rgba(255,255,255,0.35);color:var(--white);
+    padding:10px 24px;border-radius:7px;font-weight:500;font-size:0.88rem;
+    text-decoration:none;transition:all 0.2s;}
+  .bo:hover{border-color:var(--gold-l);color:var(--gold-l);}
+
+  footer{background:var(--dark);border-top:2px solid var(--gold);
+    padding:28px 48px;display:flex;justify-content:space-between;
+    align-items:center;flex-wrap:wrap;gap:14px;}
+  .fb{font-family:'Bitter',serif;font-size:1rem;font-weight:700;color:var(--white);}
+  .fb span{color:var(--gold-l);}
+  .fl{display:flex;gap:18px;list-style:none;flex-wrap:wrap;}
+  .fl a{font-size:0.75rem;color:rgba(255,255,255,0.5);text-decoration:none;transition:color 0.2s;}
+  .fl a:hover{color:var(--gold-l);}
+  .fc{font-size:0.7rem;color:rgba(255,255,255,0.3);}
+
+  @media(max-width:768px){
+    nav{padding:0 16px;} .nl{display:none;}
+    .hero{padding:100px 20px 60px;}
+    .faq-wrap,.still-wrap,.cat-bar{padding-left:20px;padding-right:20px;margin-left:auto;margin-right:auto;}
+    footer{padding:20px;}
+  }
+</style>
+</head>
+<body>
+<nav>
+  <div class="nw"></div>
+  <a href="bookbridge-landing.html" class="nb">Book<span>Bridge</span> RID MMM</a>
+  <ul class="nl">
+    <li><a href="bookbridge-landing.html">Home</a></li>
+    <li><a href="bookbridge-about.html">About</a></li>
+    <li><a href="bookbridge-search.html">Find Books</a></li>
+    <li><a href="#" class="act">FAQ</a></li>
+    <li><a href="bookbridge-contact.html">Contact</a></li>
+    <li><a href="bookbridge-login.html" class="ncta">Login</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="hi">
+    <div class="hbadge"><div class="hdot"></div><span>Help Centre · BookBridge RID MMM</span></div>
+    <h1 class="htitle">Frequently Asked<br><em>Questions</em></h1>
+    <p class="hsub">Everything you need to know about donating, requesting, and tracking books across RID MMM.</p>
+    <div class="faq-search">
+      <input type="text" id="faqSearch" placeholder="Search your question…" oninput="searchFaq(this.value)">
+    </div>
+  </div>
+</div>
+
+<div class="cat-bar">
+  <button class="cat-btn active" onclick="filterCat('all',this)">All Questions</button>
+  <button class="cat-btn" onclick="filterCat('general',this)">📖 General</button>
+  <button class="cat-btn" onclick="filterCat('student',this)">🎓 For Students</button>
+  <button class="cat-btn" onclick="filterCat('rotaract',this)">🤝 For Rotaract</button>
+  <button class="cat-btn" onclick="filterCat('drr',this)">⭐ For DRR</button>
+  <button class="cat-btn" onclick="filterCat('courier',this)">📦 Courier</button>
+  <button class="cat-btn" onclick="filterCat('tech',this)">💻 Platform</button>
+</div>
+
+<div class="faq-wrap">
+
+  <!-- General -->
+  <div class="faq-section" data-cat="general">
+    <div class="fs-title">📖 General Questions</div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">What is BookBridge RID MMM?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        BookBridge RID MMM is a district-wide book-sharing platform initiated by the Rotary Club of BHEL City, Tiruchirapalli. It connects students who have finished their textbooks with students who need them — powered by the Rotaract network across all 183 clubs in Rotary International District MMM (Tamil Nadu). <span class="fa-tag info">About Us</span>
+      </div></div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">Is BookBridge free to use?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        <strong>Yes, completely free for students.</strong> There are no charges for donating or receiving books. Courier delivery is either free (under CSR partnerships with ST Courier and Professional Courier) or at a minimal subsidised cost. The platform itself is free to register and use. <span class="fa-tag">Free Service</span>
+      </div></div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">Which districts are covered under BookBridge?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        BookBridge currently covers all 11 districts of RID MMM: <strong>Trichy, Karur, Madurai, Dindigul, Theni, Pudukkottai, Ariyalur, Perambalur, Thuraiyur, Kodaikanal, and Manapparai.</strong> Phase 1 focuses on 5 districts, with full coverage by December 2026. <span class="fa-tag info">Districts</span>
+      </div></div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">Who is behind this initiative?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        BookBridge is proposed by <strong>Rtn. Manikandan (Secretary)</strong> and <strong>Rtn. Saminathan (President)</strong> of RC BHEL City, coordinated district-wide by <strong>DRR Rtn. Harish</strong>, and blessed by the patronage of <strong>Rtn. Er. M. Muruganandam (MMM)</strong> — RI Director & Vice President-designate 2026-27. <span class="fa-tag info">Leadership</span>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- Student -->
+  <div class="faq-section" data-cat="student">
+    <div class="fs-title">🎓 For Students</div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">How do I request a book?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        1. Register on BookBridge as a Student. 2. Search for the book by subject, year, or district. 3. Click "Request This Book" and fill in your delivery address. 4. The DRR will review and approve your request. 5. Once approved, the courier will deliver it to you. The entire process is tracked on your dashboard. <span class="fa-tag">Step by Step</span>
+      </div></div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">Why is my request pending? When will it be approved?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        Requests are reviewed by the <strong>DRR (District Rotaract Representative)</strong> — not on a first-come basis. The DRR considers genuine need and proximity when multiple students request the same book. Approvals typically happen within 1–3 working days. You'll receive a notification once approved. <span class="fa-tag warn">Approval Process</span>
+      </div></div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">How do I donate a book?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        Log in to your Student Dashboard and use the "Donate a Book" form. Fill in the title, subject, year, condition and submit. Your Rotaract coordinator will collect the book from you and list it on the platform. You earn <strong>30 points</strong> for every book donated! <span class="fa-tag">Earn Points</span>
+      </div></div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">Do I need to return the book after use?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        <strong>Yes, returning is essential.</strong> BookBridge works on a cycle — returned books go back into the system for the next student. Once your semester is over, initiate a return through your dashboard. The courier will collect it from you. Returning earns you <strong>20 bonus points</strong>! <span class="fa-tag">Pay It Forward</span>
+      </div></div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">What are BookBridge Points and Badges?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        Points are earned for donating (+30), returning (+20), and referring friends. Badges unlock as you participate more — First Book, Donor, Returner, Bookworm, Ambassador. Your rank is shown within your Rotaract club, making BookBridge a community experience! <span class="fa-tag info">Gamification</span>
+      </div></div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">Can I track my book delivery?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        Yes! Your Student Dashboard has a live 5-step delivery tracker: <strong>Approved → Packed → Picked Up → Out for Delivery → Delivered.</strong> You'll also receive WhatsApp/SMS updates at each stage. <span class="fa-tag info">Live Tracking</span>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- Rotaract -->
+  <div class="faq-section" data-cat="rotaract">
+    <div class="fs-title">🤝 For Rotaract Coordinators</div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">How does my college become a BookBridge collection point?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        Your parent Rotary Club nominates one Rotaract member as the college coordinator. They register on BookBridge as a "Rotaract Coordinator" and are approved by the DRR. Once approved, your college appears as a collection point on the platform. <span class="fa-tag">Onboarding</span>
+      </div></div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">What are my responsibilities as a Rotaract Coordinator?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        Collect donated books from students, add them to the platform with subject/year/condition details, pack approved books ready for courier pickup, and coordinate with the DRR and courier on dispatch timing. Your dashboard shows all pending tasks in one place. <span class="fa-tag info">Coordinator Role</span>
+      </div></div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">How does the courier know when to pick up a book?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        When you mark a book as "Ready to Ship" on your dashboard, the courier partner (ST Courier / Professional Courier) is automatically notified with your pickup address and timing. They will arrive within the scheduled window. You can track the pickup status in real time. <span class="fa-tag">Auto Notification</span>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- DRR -->
+  <div class="faq-section" data-cat="drr">
+    <div class="fs-title">⭐ For DRR</div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">How does the DRR approve book requests?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        The DRR has a dedicated dashboard showing all pending requests district-wide. Each request shows the book, requesting student, club, district, and need priority. The DRR can approve or reject with one click. Approvals trigger automatic notifications to the student and courier. <span class="fa-tag info">DRR Dashboard</span>
+      </div></div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">What if multiple students request the same book?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        The DRR has full authority to decide. Priority is <strong>not</strong> based on who requested first — instead, the DRR considers genuine need, proximity to the book's location (to minimise courier cost), and district balance. This ensures fair distribution across all 183 clubs. <span class="fa-tag warn">Fair Allocation</span>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- Courier -->
+  <div class="faq-section" data-cat="courier">
+    <div class="fs-title">📦 Courier & Delivery</div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">Which courier partners does BookBridge use?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        BookBridge partners with <strong>ST Courier</strong> (Trichy, Karur, Madurai) and <strong>Professional Courier</strong> (Dindigul, Theni, Kodaikanal). In remote areas, Rotaract volunteer riders handle last-mile delivery. All partners deliver at free or minimal cost as a CSR contribution. <span class="fa-tag info">Courier Partners</span>
+      </div></div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">How long does delivery take?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        Within the same district: <strong>1–2 days.</strong> Cross-district deliveries: <strong>2–4 days.</strong> Remote areas (Kodaikanal, Thuraiyur): up to 5 days. All deliveries are tracked live on the platform. <span class="fa-tag">Delivery Time</span>
+      </div></div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">What if my book is damaged during delivery?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        Report it immediately through your Student Dashboard or contact the DRR. The Rotaract coordinator at the source college is responsible for proper packing. In cases of courier damage, the incident is logged and the courier partner is informed. A replacement will be arranged if available. <span class="fa-tag warn">Damage Policy</span>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- Tech -->
+  <div class="faq-section" data-cat="tech">
+    <div class="fs-title">💻 Platform & Technical</div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">How do I register on BookBridge?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        Visit the Login page and click "Create Account." Select your role (Student, Rotaract, DRR, or Courier), fill in your details, and verify via OTP sent to your mobile number. The whole process takes under 2 minutes. <span class="fa-tag info">Registration</span>
+      </div></div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">Is my data safe on BookBridge?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        Yes. BookBridge only collects information necessary for book exchange — your name, college, mobile number and delivery address. Your data is never sold or shared with third parties. All transactions are logged securely and accessible only to authorised users (DRR and coordinators for their region). <span class="fa-tag">Privacy</span>
+      </div></div>
+    </div>
+
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q"><div class="fq-text">Can I use BookBridge on my mobile phone?</div><div class="fq-ico">+</div></div>
+      <div class="faq-a"><div class="fa-inner">
+        Yes! BookBridge is fully mobile-responsive and works on all modern browsers. A dedicated mobile app is on the roadmap for 2027. Until then, the website works seamlessly on Chrome, Safari and other mobile browsers. <span class="fa-tag info">Mobile</span>
+      </div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- STILL HAVE A QUESTION -->
+<div class="still-wrap">
+  <div class="sw-title">Still have a question? 🤔</div>
+  <p class="sw-desc">Our team is happy to help. Reach out via the contact page or speak directly to your Rotaract coordinator.</p>
+  <div class="sw-btns">
+    <a href="bookbridge-contact.html" class="bg">📞 Contact Us</a>
+    <a href="bookbridge-search.html" class="bo">📚 Find a Book</a>
+  </div>
+</div>
+
+<footer>
+  <div class="fb">Book<span>Bridge</span> RID MMM</div>
+  <ul class="fl">
+    <li><a href="bookbridge-landing.html">Home</a></li>
+    <li><a href="bookbridge-about.html">About</a></li>
+    <li><a href="bookbridge-search.html">Find Books</a></li>
+    <li><a href="bookbridge-contact.html">Contact</a></li>
+    <li><a href="bookbridge-login.html">Login</a></li>
+  </ul>
+  <div class="fc">RC BHEL City Tiruchirapalli · Service Above Self 🔵</div>
+</footer>
+
+<script>
+function toggleFaq(el){
+  const isOpen=el.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i=>i.classList.remove('open'));
+  if(!isOpen) el.classList.add('open');
+}
+
+function filterCat(cat,btn){
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.faq-section').forEach(s=>{
+    s.style.display=(cat==='all'||s.dataset.cat===cat)?'block':'none';
+  });
+}
+
+function searchFaq(q){
+  const v=q.toLowerCase();
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    const text=item.querySelector('.fq-text').textContent.toLowerCase();
+    const ans=item.querySelector('.fa-inner')?.textContent.toLowerCase()||'';
+    item.style.display=(text.includes(v)||ans.includes(v))?'block':'none';
+  });
+  document.querySelectorAll('.faq-section').forEach(s=>{
+    const vis=[...s.querySelectorAll('.faq-item')].some(i=>i.style.display!=='none');
+    s.style.display=vis?'block':'none';
+  });
+}
+</script>
+</body>
+</html>

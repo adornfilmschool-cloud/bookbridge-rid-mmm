@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Courier Tracking – BookBridge RID MMM</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Nunito:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0D1B2A;
+    --ink-mid: #2C3E50;
+    --ink-soft: #6B7C8D;
+    --paper: #F8F5F0;
+    --white: #FFFFFF;
+    --border: #E4DDD4;
+    --gold: #C8960C;
+    --gold-light: #F0C040;
+    --gold-pale: #FEF9E7;
+    --rotary-blue: #003F87;
+    --rotary-dark: #00245A;
+    --teal: #0D7377;
+    --green: #1B7A3E;
+    --green-bg: #EAF5EF;
+    --orange: #B84F00;
+    --orange-bg: #FFF0E0;
+    --red: #B92B2B;
+    --red-bg: #FDEAEA;
+    --blue-bg: #EBF2FF;
+    --sidebar-bg: #0D1B2A;
+    --sidebar-w: 255px;
+    --shadow: 0 2px 16px rgba(0,0,0,0.07);
+
+    /* Status colors */
+    --s-booked: #5C6BC0;
+    --s-booked-bg: #EDE7F6;
+    --s-pickup: #F57C00;
+    --s-pickup-bg: #FFF3E0;
+    --s-transit: #0277BD;
+    --s-transit-bg: #E1F5FE;
+    --s-delivered: #2E7D32;
+    --s-delivered-bg: #E8F5E9;
+    --s-returned: #6D4C41;
+    --s-returned-bg: #EFEBE9;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ══ SIDEBAR ══ */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--sidebar-bg);
+    position: fixed; left:0; top:0; bottom:0;
+    display: flex; flex-direction: column;
+    z-index: 200;
+    border-right: 1px solid rgba(255,255,255,0.04);
+  }
+  .sb-top {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; gap: 11px;
+  }
+  .sb-wheel {
+    width: 34px; height: 34px; background: var(--gold);
+    border-radius: 50%; position: relative; flex-shrink:0;
+    animation: wspin 18s linear infinite;
+  }
+  .sb-wheel::before {
+    content:''; position:absolute;
+    width:12px; height:12px; background: var(--sidebar-bg);
+    border-radius:50%; top:50%; left:50%;
+    transform:translate(-50%,-50%);
+  }
+  @keyframes wspin { to { transform:rotate(360deg); } }
+  .sb-brand-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.15rem; font-weight: 700; color: var(--white);
+    letter-spacing: 0.5px;
+  }
+  .sb-brand-name span { color: var(--gold-light); }
+  .sb-brand-sub {
+    font-size: 0.6rem; color: rgba(255,255,255,0.28);
+    letter-spacing: 1.4px; text-transform: uppercase; margin-top: 1px;
+  }
+
+  .sb-role-chip {
+    margin: 12px 14px 4px;
+    background: rgba(200,150,12,0.1);
+    border: 1px solid rgba(200,150,12,0.22);
+    border-radius: 9px; padding: 10px 13px;
+    display: flex; align-items: center; gap: 9px;
+  }
+  .sb-role-ico {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg,#8B6000,var(--gold));
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.9rem; flex-shrink:0;
+  }
+  .sb-role-name { font-size:0.8rem; font-weight:700; color:var(--white); }
+  .sb-role-tag { font-size:0.62rem; color:var(--gold-light); margin-top:2px; text-transform:uppercase; letter-spacing:0.6px; }
+
+  .sb-nav { flex:1; padding:10px; overflow-y:auto; }
+  .sb-sec { font-size:0.6rem; font-weight:700; color:rgba(255,255,255,0.2); text-transform:uppercase; letter-spacing:1.5px; padding:12px 11px 5px; }
+  .sb-link {
+    display:flex; align-items:center; gap:10px;
+    padding:9px 12px; border-radius:7px; margin-bottom:1px;
+    text-decoration:none; transition:all 0.18s; cursor:pointer;
+  }
+  .sb-link:hover { background:rgba(255,255,255,0.07); }
+  .sb-link.active { background:rgba(0,63,135,0.45); border-left:3px solid var(--gold-light); }
+  .sb-ico { font-size:0.92rem; width:18px; text-align:center; flex-shrink:0; }
+  .sb-lbl { font-size:0.82rem; font-weight:600; color:rgba(255,255,255,0.62); }
+  .sb-link.active .sb-lbl { color:var(--white); }
+  .sb-badge {
+    margin-left:auto; font-size:0.6rem; font-weight:800;
+    padding:2px 6px; border-radius:100px;
+    background:var(--red); color:var(--white);
+  }
+  .sb-badge.gr { background:var(--green); }
+  .sb-badge.gl { background:var(--gold); color:var(--ink); }
+  .sb-footer {
+    padding:13px; border-top:1px solid rgba(255,255,255,0.05);
+  }
+  .sb-out {
+    width:100%; padding:8px;
+    background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08);
+    border-radius:7px; color:rgba(255,255,255,0.5);
+    font-family:'Nunito',sans-serif; font-size:0.78rem; font-weight:700;
+    cursor:pointer; transition:all 0.18s;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .sb-out:hover { background:rgba(255,255,255,0.1); color:var(--white); }
+
+  /* ══ MAIN ══ */
+  .main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; }
+
+  .topbar {
+    position:sticky; top:0; z-index:100;
+    height:62px; background:var(--white);
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center;
+    padding:0 28px; gap:14px;
+    box-shadow:0 1px 5px rgba(0,0,0,0.04);
+  }
+  .tb-head { }
+  .tb-title { font-family:'Rajdhani',sans-serif; font-size:1.1rem; font-weight:700; color:var(--ink); letter-spacing:0.3px; }
+  .tb-sub { font-size:0.72rem; color:var(--ink-soft); margin-top:1px; }
+  .tb-space { flex:1; }
+
+  /* Search bar — hero style */
+  .track-search-bar {
+    display:flex; align-items:center; gap:0;
+    background:var(--paper); border:2px solid var(--border);
+    border-radius:10px; overflow:hidden;
+    transition:border-color 0.2s, box-shadow 0.2s;
+  }
+  .track-search-bar:focus-within {
+    border-color:var(--rotary-blue);
+    box-shadow:0 0 0 3px rgba(0,63,135,0.1);
+  }
+  .track-search-bar input {
+    padding:8px 14px; border:none; background:transparent;
+    font-family:'Nunito',sans-serif; font-size:0.85rem;
+    color:var(--ink); outline:none; width:220px;
+  }
+  .track-search-bar input::placeholder { color:var(--ink-soft); }
+  .track-search-btn {
+    padding:8px 14px; background:var(--rotary-blue); color:var(--white);
+    border:none; font-family:'Nunito',sans-serif;
+    font-size:0.78rem; font-weight:700; cursor:pointer;
+    transition:background 0.18s; white-space:nowrap;
+  }
+  .track-search-btn:hover { background:var(--rotary-dark); }
+  .tb-date { font-size:0.72rem; color:var(--ink-soft); background:var(--paper); padding:5px 10px; border-radius:6px; border:1px solid var(--border); white-space:nowrap; }
+
+  /* ══ CONTENT ══ */
+  .content { padding:24px 28px; flex:1; }
+
+  /* KPI strip */
+  .kpi-strip {
+    display:grid; grid-template-columns:repeat(5,1fr);
+    gap:12px; margin-bottom:22px;
+  }
+  .kpi-s {
+    background:var(--white); border-radius:10px;
+    border:1.5px solid var(--border); padding:14px 16px;
+    display:flex; align-items:center; gap:12px;
+    box-shadow:var(--shadow);
+    transition:transform 0.2s; cursor:default;
+    animation:slip-in 0.4s ease both;
+  }
+  .kpi-s:hover { transform:translateY(-2px); }
+  @keyframes slip-in { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  .kpi-s:nth-child(1){animation-delay:.05s}
+  .kpi-s:nth-child(2){animation-delay:.1s}
+  .kpi-s:nth-child(3){animation-delay:.15s}
+  .kpi-s:nth-child(4){animation-delay:.2s}
+  .kpi-s:nth-child(5){animation-delay:.25s}
+  .kpi-s-ico { font-size:1.5rem; flex-shrink:0; }
+  .kpi-s-num {
+    font-family:'Rajdhani',sans-serif;
+    font-size:1.7rem; font-weight:700; color:var(--ink); line-height:1;
+  }
+  .kpi-s-lbl { font-size:0.68rem; color:var(--ink-soft); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; margin-top:2px; }
+
+  /* ══ MAIN GRID ══ */
+  .main-grid { display:grid; grid-template-columns:1fr 360px; gap:18px; margin-bottom:18px; }
+
+  /* Panel */
+  .panel { background:var(--white); border-radius:12px; border:1.5px solid var(--border); box-shadow:var(--shadow); overflow:hidden; }
+  .panel-hd {
+    padding:14px 20px; border-bottom:1px solid var(--border);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .panel-title {
+    font-family:'Rajdhani',sans-serif;
+    font-size:1rem; font-weight:700; color:var(--ink);
+    display:flex; align-items:center; gap:7px; letter-spacing:0.3px;
+  }
+  .panel-act {
+    font-size:0.72rem; font-weight:700; color:var(--rotary-blue);
+    background:var(--blue-bg); padding:4px 11px; border-radius:6px;
+    cursor:pointer; text-decoration:none; border:none;
+    font-family:'Nunito',sans-serif; transition:all 0.18s;
+  }
+  .panel-act:hover { background:var(--rotary-blue); color:var(--white); }
+
+  /* Filter strip */
+  .filter-strip {
+    display:flex; gap:8px; padding:12px 16px;
+    border-bottom:1px solid var(--border);
+    background:#FAFAF7; flex-wrap:wrap; align-items:center;
+  }
+  .fs-tab {
+    padding:5px 14px; border-radius:100px;
+    font-size:0.75rem; font-weight:700; cursor:pointer;
+    border:1.5px solid var(--border); background:var(--white);
+    color:var(--ink-soft); transition:all 0.18s; white-space:nowrap;
+  }
+  .fs-tab:hover { border-color:var(--rotary-blue); color:var(--rotary-blue); }
+  .fs-tab.active { background:var(--rotary-blue); border-color:var(--rotary-blue); color:var(--white); }
+  .fs-space { flex:1; }
+  .fs-input {
+    padding:5px 11px; border:1.5px solid var(--border); border-radius:7px;
+    font-family:'Nunito',sans-serif; font-size:0.75rem; color:var(--ink);
+    background:var(--white); outline:none; min-width:160px;
+    transition:border-color 0.18s;
+  }
+  .fs-input:focus { border-color:var(--rotary-blue); }
+
+  /* ══ SHIPMENT TABLE ══ */
+  .ship-table { width:100%; border-collapse:collapse; }
+  .ship-table th {
+    font-size:0.65rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.8px; color:var(--ink-soft); text-align:left;
+    padding:9px 14px; background:#FAFAF7;
+    border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  .ship-table td {
+    padding:11px 14px; font-size:0.8rem; color:var(--ink-mid);
+    border-bottom:1px solid #F0EBE3; vertical-align:middle;
+  }
+  .ship-table tr:last-child td { border-bottom:none; }
+  .ship-table tr:hover td { background:#FAFAF7; cursor:pointer; }
+
+  .track-id {
+    font-family:'Rajdhani',sans-serif;
+    font-size:0.85rem; font-weight:700;
+    color:var(--rotary-blue); letter-spacing:0.5px;
+  }
+  .book-cell-s { display:flex; flex-direction:column; }
+  .bc-title { font-size:0.8rem; font-weight:700; color:var(--ink); }
+  .bc-sub { font-size:0.68rem; color:var(--ink-soft); margin-top:1px; }
+
+  .route-cell { display:flex; align-items:center; gap:5px; font-size:0.75rem; }
+  .route-from { color:var(--ink-mid); font-weight:600; }
+  .route-arrow { color:var(--ink-soft); font-size:0.7rem; }
+  .route-to { color:var(--rotary-blue); font-weight:700; }
+
+  .status-chip {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:4px 10px; border-radius:100px;
+    font-size:0.66rem; font-weight:800; letter-spacing:0.4px;
+    text-transform:uppercase; white-space:nowrap;
+  }
+  .sc-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+  .sc-booked { background:var(--s-booked-bg); color:var(--s-booked); }
+  .sc-pickup { background:var(--s-pickup-bg); color:var(--s-pickup); }
+  .sc-transit { background:var(--s-transit-bg); color:var(--s-transit); }
+  .sc-delivered { background:var(--s-delivered-bg); color:var(--s-delivered); }
+  .sc-returned { background:var(--s-returned-bg); color:var(--s-returned); }
+
+  .sc-booked .sc-dot { background:var(--s-booked); }
+  .sc-pickup .sc-dot { background:var(--s-pickup); animation:blink 1.2s ease-in-out infinite; }
+  .sc-transit .sc-dot { background:var(--s-transit); animation:blink 1.5s ease-in-out infinite; }
+  .sc-delivered .sc-dot { background:var(--s-delivered); }
+  .sc-returned .sc-dot { background:var(--s-returned); }
+  @keyframes blink { 0%,100%{opacity:1}50%{opacity:0.3} }
+
+  .eta-cell { font-size:0.72rem; }
+  .eta-today { color:var(--orange); font-weight:700; }
+  .eta-done { color:var(--green); font-weight:700; }
+  .eta-sched { color:var(--ink-soft); }
+
+  .view-btn {
+    padding:4px 10px; border-radius:5px;
+    background:var(--blue-bg); color:var(--rotary-blue);
+    border:none; font-family:'Nunito',sans-serif;
+    font-size:0.72rem; font-weight:700; cursor:pointer;
+    transition:all 0.18s;
+  }
+  .view-btn:hover { background:var(--rotary-blue); color:var(--white); }
+
+  /* ══ LIVE TRACKER PANEL ══ */
+  .tracker-panel { display:flex; flex-direction:column; }
+
+  .tracker-header {
+    padding:16px 20px;
+    background:linear-gradient(135deg,var(--rotary-dark),var(--rotary-blue));
+    position:relative; overflow:hidden;
+  }
+  .tracker-header::before {
+    content:''; position:absolute; inset:0;
+    background:radial-gradient(circle at 80% 50%,rgba(200,150,12,0.15) 0%,transparent 60%);
+  }
+  .tracker-header::after {
+    content:''; position:absolute; inset:0;
+    background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);
+    background-size:24px 24px;
+  }
+  .th-inner { position:relative; z-index:1; }
+  .th-label { font-size:0.65rem; color:rgba(255,255,255,0.5); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+  .th-id {
+    font-family:'Rajdhani',sans-serif;
+    font-size:1.4rem; font-weight:700; color:var(--gold-light); letter-spacing:1px;
+  }
+  .th-book { font-size:0.83rem; color:rgba(255,255,255,0.75); margin-top:3px; }
+  .th-courier { font-size:0.72rem; color:rgba(255,255,255,0.5); margin-top:2px; }
+
+  /* Progress stepper */
+  .stepper { padding:20px 20px 10px; }
+  .step {
+    display:flex; gap:14px; position:relative;
+    margin-bottom:0;
+  }
+  .step:not(:last-child)::before {
+    content:''; position:absolute;
+    left:15px; top:30px; width:2px;
+    background:var(--border); bottom:-2px;
+    z-index:0;
+  }
+  .step.done:not(:last-child)::before { background:var(--green); }
+  .step.active:not(:last-child)::before {
+    background:linear-gradient(var(--green) 60%, var(--border) 100%);
+  }
+
+  .step-ico-wrap {
+    width:32px; height:32px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; position:relative; z-index:1;
+    font-size:0.85rem;
+    border:2px solid var(--border);
+    background:var(--white);
+    transition:all 0.3s;
+  }
+  .step.done .step-ico-wrap {
+    background:var(--green); border-color:var(--green); color:var(--white);
+  }
+  .step.active .step-ico-wrap {
+    background:var(--rotary-blue); border-color:var(--rotary-blue); color:var(--white);
+    box-shadow:0 0 0 4px rgba(0,63,135,0.15);
+    animation:pulse-step 2s ease-in-out infinite;
+  }
+  @keyframes pulse-step {
+    0%,100%{box-shadow:0 0 0 4px rgba(0,63,135,0.15)}
+    50%{box-shadow:0 0 0 8px rgba(0,63,135,0.08)}
+  }
+
+  .step-body { padding-bottom:18px; flex:1; }
+  .step-title {
+    font-size:0.85rem; font-weight:700; color:var(--ink);
+    margin-bottom:2px;
+  }
+  .step.pending .step-title { color:var(--ink-soft); }
+  .step-detail { font-size:0.72rem; color:var(--ink-soft); line-height:1.5; }
+  .step-time {
+    font-size:0.68rem; color:var(--green); font-weight:700; margin-top:3px;
+  }
+  .step.pending .step-time { color:var(--ink-soft); }
+
+  /* Delivery info box */
+  .delivery-box {
+    margin:0 16px 16px;
+    background:var(--paper); border:1px solid var(--border);
+    border-radius:9px; padding:14px;
+  }
+  .db-row {
+    display:flex; justify-content:space-between;
+    font-size:0.75rem; margin-bottom:8px;
+  }
+  .db-row:last-child { margin-bottom:0; }
+  .db-l { color:var(--ink-soft); font-weight:600; }
+  .db-v { color:var(--ink); font-weight:700; text-align:right; }
+
+  .contact-btn {
+    display:flex; gap:8px; margin:0 16px 16px;
+  }
+  .cb {
+    flex:1; padding:9px; border-radius:8px;
+    font-family:'Nunito',sans-serif; font-size:0.78rem; font-weight:700;
+    cursor:pointer; transition:all 0.18s;
+    display:flex; align-items:center; justify-content:center; gap:6px; border:none;
+  }
+  .cb-call { background:var(--green-bg); color:var(--green); }
+  .cb-call:hover { background:var(--green); color:var(--white); }
+  .cb-msg { background:var(--blue-bg); color:var(--rotary-blue); }
+  .cb-msg:hover { background:var(--rotary-blue); color:var(--white); }
+
+  /* ══ BOTTOM ROW ══ */
+  .bottom-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+
+  /* Courier partner card */
+  .partner-list { padding:0; }
+  .partner-item {
+    display:flex; align-items:center; gap:12px;
+    padding:12px 18px; border-bottom:1px solid #F0EBE3;
+    transition:background 0.18s;
+  }
+  .partner-item:last-child { border-bottom:none; }
+  .partner-item:hover { background:#FAFAF7; }
+  .partner-logo {
+    width:40px; height:40px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.2rem; flex-shrink:0;
+    border:1px solid var(--border);
+  }
+  .partner-info { flex:1; }
+  .partner-name { font-size:0.82rem; font-weight:700; color:var(--ink); }
+  .partner-area { font-size:0.68rem; color:var(--ink-soft); margin-top:1px; }
+  .partner-stat { text-align:right; }
+  .ps-n {
+    font-family:'Rajdhani',sans-serif;
+    font-size:1.1rem; font-weight:700; color:var(--rotary-blue);
+  }
+  .ps-l { font-size:0.62rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.4px; }
+
+  /* District heatmap mini */
+  .district-grid {
+    display:grid; grid-template-columns:repeat(3,1fr);
+    gap:8px; padding:16px;
+  }
+  .district-cell {
+    background:var(--paper); border-radius:8px; padding:10px 8px;
+    text-align:center; border:1px solid var(--border);
+    transition:all 0.18s; cursor:default;
+  }
+  .district-cell:hover { border-color:var(--rotary-blue); transform:translateY(-1px); }
+  .dc-name { font-size:0.72rem; font-weight:700; color:var(--ink); }
+  .dc-num {
+    font-family:'Rajdhani',sans-serif;
+    font-size:1.3rem; font-weight:700; margin:3px 0;
+  }
+  .dc-bar { height:3px; border-radius:2px; background:var(--border); overflow:hidden; }
+  .dc-fill { height:100%; border-radius:2px; }
+
+  /* Timeline mini */
+  .timeline-mini { padding:12px 16px; display:flex; flex-direction:column; gap:10px; }
+  .tl-item { display:flex; gap:10px; align-items:flex-start; }
+  .tl-dot {
+    width:10px; height:10px; border-radius:50%;
+    flex-shrink:0; margin-top:4px;
+  }
+  .tl-body { flex:1; }
+  .tl-text { font-size:0.78rem; color:var(--ink-mid); line-height:1.4; }
+  .tl-text strong { color:var(--ink); }
+  .tl-time { font-size:0.66rem; color:var(--ink-soft); margin-top:2px; }
+  .tl-id {
+    font-family:'Rajdhani',sans-serif;
+    font-size:0.72rem; font-weight:700; color:var(--rotary-blue);
+    background:var(--blue-bg); padding:2px 7px; border-radius:4px;
+    white-space:nowrap; flex-shrink:0;
+  }
+
+  /* ══ TOAST ══ */
+  .toast {
+    position:fixed; bottom:22px; right:22px; z-index:9999;
+    background:var(--sidebar-bg); color:var(--white);
+    padding:12px 18px; border-radius:9px;
+    font-size:0.82rem; font-weight:600;
+    display:flex; align-items:center; gap:9px;
+    box-shadow:0 8px 28px rgba(0,0,0,0.22);
+    border-left:4px solid var(--gold-light);
+    transform:translateY(70px); opacity:0;
+    transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    max-width:320px;
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  @media(max-width:1200px){
+    .kpi-strip{grid-template-columns:repeat(3,1fr)}
+    .main-grid{grid-template-columns:1fr}
+    .bottom-row{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:860px){
+    .sidebar{display:none}
+    .main{margin-left:0}
+    .bottom-row{grid-template-columns:1fr}
+    .kpi-strip{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-top">
+    <div class="sb-wheel"></div>
+    <div>
+      <div class="sb-brand-name">Book<span>Bridge</span></div>
+      <div class="sb-brand-sub">RID MMM · Tamil Nadu</div>
+    </div>
+  </div>
+
+  <div class="sb-role-chip">
+    <div class="sb-role-ico">📦</div>
+    <div>
+      <div class="sb-role-name">ST Courier Partner</div>
+      <div class="sb-role-tag">Trichy · Karur · Madurai</div>
+    </div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-sec">Tracking</div>
+    <a class="sb-link active" href="#"><span class="sb-ico">🏠</span><span class="sb-lbl">Dashboard</span></a>
+    <a class="sb-link" href="#"><span class="sb-ico">📦</span><span class="sb-lbl">All Shipments</span></a>
+    <a class="sb-link" href="#"><span class="sb-ico">🚚</span><span class="sb-lbl">Active Deliveries</span><span class="sb-badge">5</span></a>
+    <a class="sb-link" href="#"><span class="sb-ico">📥</span><span class="sb-lbl">Pending Pickup</span><span class="sb-badge gl">3</span></a>
+    <a class="sb-link" href="#"><span class="sb-ico">✅</span><span class="sb-lbl">Delivered Today</span><span class="sb-badge gr">2</span></a>
+
+    <div class="sb-sec">Reports</div>
+    <a class="sb-link" href="#"><span class="sb-ico">📊</span><span class="sb-lbl">Performance</span></a>
+    <a class="sb-link" href="#"><span class="sb-ico">🗺️</span><span class="sb-lbl">District Coverage</span></a>
+    <a class="sb-link" href="#"><span class="sb-ico">📄</span><span class="sb-lbl">Monthly Report</span></a>
+
+    <div class="sb-sec">Account</div>
+    <a class="sb-link" href="#"><span class="sb-ico">⚙️</span><span class="sb-lbl">Settings</span></a>
+  </nav>
+
+  <div class="sb-footer">
+    <button class="sb-out">🚪 Sign Out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="tb-head">
+      <div class="tb-title">📦 COURIER TRACKING</div>
+      <div class="tb-sub">BookBridge RID MMM · ST Courier Partner Portal</div>
+    </div>
+    <div class="tb-space"></div>
+    <div class="track-search-bar">
+      <input type="text" id="trackInput" placeholder="Enter tracking ID (e.g. BB-2847)…">
+      <button class="track-search-btn" onclick="quickTrack()">🔍 Track</button>
+    </div>
+    <div class="tb-date" id="tbDate"></div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- KPI strip -->
+    <div class="kpi-strip">
+      <div class="kpi-s">
+        <div class="kpi-s-ico">📦</div>
+        <div><div class="kpi-s-num" id="ks1">0</div><div class="kpi-s-lbl">Total Shipments</div></div>
+      </div>
+      <div class="kpi-s">
+        <div class="kpi-s-ico">🚚</div>
+        <div><div class="kpi-s-num" id="ks2">0</div><div class="kpi-s-lbl">In Transit</div></div>
+      </div>
+      <div class="kpi-s">
+        <div class="kpi-s-ico">✅</div>
+        <div><div class="kpi-s-num" id="ks3">0</div><div class="kpi-s-lbl">Delivered</div></div>
+      </div>
+      <div class="kpi-s">
+        <div class="kpi-s-ico">⏳</div>
+        <div><div class="kpi-s-num" id="ks4">0</div><div class="kpi-s-lbl">Pending Pickup</div></div>
+      </div>
+      <div class="kpi-s">
+        <div class="kpi-s-ico">🔄</div>
+        <div><div class="kpi-s-num" id="ks5">0</div><div class="kpi-s-lbl">Returns</div></div>
+      </div>
+    </div>
+
+    <!-- Main grid: table + live tracker -->
+    <div class="main-grid">
+
+      <!-- Shipments table -->
+      <div class="panel">
+        <div class="panel-hd">
+          <div class="panel-title">🗂️ All Shipments</div>
+          <button class="panel-act">Export CSV</button>
+        </div>
+        <div class="filter-strip">
+          <button class="fs-tab active" onclick="filterTab(this,'all')">All</button>
+          <button class="fs-tab" onclick="filterTab(this,'In Transit')">In Transit</button>
+          <button class="fs-tab" onclick="filterTab(this,'Awaiting Pickup')">Pending Pickup</button>
+          <button class="fs-tab" onclick="filterTab(this,'Delivered')">Delivered</button>
+          <button class="fs-tab" onclick="filterTab(this,'Returned')">Returned</button>
+          <div class="fs-space"></div>
+          <input class="fs-input" type="text" placeholder="Search ID or book…" oninput="filterSearch(this.value)">
+        </div>
+        <div style="overflow-x:auto">
+          <table class="ship-table">
+            <thead>
+              <tr>
+                <th>Track ID</th>
+                <th>Book</th>
+                <th>Route</th>
+                <th>Status</th>
+                <th>ETA</th>
+                <th>Courier</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="shipBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Live Tracker -->
+      <div class="panel tracker-panel">
+        <div class="tracker-header">
+          <div class="th-inner">
+            <div class="th-label">Live Tracking</div>
+            <div class="th-id" id="liveId">BB-2847</div>
+            <div class="th-book" id="liveBook">📚 Engineering Mathematics Vol.I</div>
+            <div class="th-courier" id="liveCourier">ST Courier · Trichy Hub</div>
+          </div>
+        </div>
+
+        <div class="stepper" id="stepperWrap"></div>
+
+        <div class="delivery-box">
+          <div class="db-row">
+            <span class="db-l">From (Pickup)</span>
+            <span class="db-v" id="dbFrom">NIT Trichy Rotaract</span>
+          </div>
+          <div class="db-row">
+            <span class="db-l">To (Delivery)</span>
+            <span class="db-v" id="dbTo">Arun M. · Karur</span>
+          </div>
+          <div class="db-row">
+            <span class="db-l">Approved By</span>
+            <span class="db-v">DRR Harish · RID MMM</span>
+          </div>
+          <div class="db-row">
+            <span class="db-l">ETA</span>
+            <span class="db-v eta-today" id="dbEta">Today 4–6 PM</span>
+          </div>
+        </div>
+
+        <div class="contact-btn">
+          <button class="cb cb-call" onclick="showToast('📞 Calling pickup contact…')">📞 Call Sender</button>
+          <button class="cb cb-msg" onclick="showToast('💬 Opening WhatsApp…')">💬 WhatsApp</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom 3 col -->
+    <div class="bottom-row">
+
+      <!-- Courier partners -->
+      <div class="panel">
+        <div class="panel-hd">
+          <div class="panel-title">🤝 Courier Partners</div>
+        </div>
+        <div class="partner-list">
+          <div class="partner-item">
+            <div class="partner-logo">🚛</div>
+            <div class="partner-info">
+              <div class="partner-name">ST Courier</div>
+              <div class="partner-area">Trichy · Karur · Madurai</div>
+            </div>
+            <div class="partner-stat">
+              <div class="ps-n">38</div>
+              <div class="ps-l">Active</div>
+            </div>
+          </div>
+          <div class="partner-item">
+            <div class="partner-logo">📮</div>
+            <div class="partner-info">
+              <div class="partner-name">Professional Courier</div>
+              <div class="partner-area">Dindigul · Theni · Kodaikanal</div>
+            </div>
+            <div class="partner-stat">
+              <div class="ps-n">24</div>
+              <div class="ps-l">Active</div>
+            </div>
+          </div>
+          <div class="partner-item">
+            <div class="partner-logo">🏍️</div>
+            <div class="partner-info">
+              <div class="partner-name">Local Volunteer Riders</div>
+              <div class="partner-area">Pudukkottai · Ariyalur</div>
+            </div>
+            <div class="partner-stat">
+              <div class="ps-n">11</div>
+              <div class="ps-l">Active</div>
+            </div>
+          </div>
+          <div class="partner-item">
+            <div class="partner-logo">📦</div>
+            <div class="partner-info">
+              <div class="partner-name">Rotaract Members</div>
+              <div class="partner-area">Perambalur · Thuraiyur</div>
+            </div>
+            <div class="partner-stat">
+              <div class="ps-n">8</div>
+              <div class="ps-l">Active</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- District coverage -->
+      <div class="panel">
+        <div class="panel-hd">
+          <div class="panel-title">🗺️ District Coverage</div>
+        </div>
+        <div class="district-grid" id="distGrid"></div>
+      </div>
+
+      <!-- Live timeline -->
+      <div class="panel">
+        <div class="panel-hd">
+          <div class="panel-title">⚡ Live Activity</div>
+          <button class="panel-act">All</button>
+        </div>
+        <div class="timeline-mini" id="timelineMini"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span>✅</span><span id="toastMsg">Done.</span></div>
+
+<script>
+// Date
+document.getElementById('tbDate').textContent =
+  new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+// KPI counters
+function countUp(id,target,delay){
+  setTimeout(()=>{
+    let n=0; const el=document.getElementById(id);
+    const step=Math.ceil(target/40);
+    const t=setInterval(()=>{ n=Math.min(n+step,target); el.textContent=n; if(n>=target)clearInterval(t); },22);
+  },delay);
+}
+countUp('ks1',73,200); countUp('ks2',18,300); countUp('ks3',42,400); countUp('ks4',7,500); countUp('ks5',6,600);
+
+// Shipments data
+const SHIPMENTS=[
+  {id:'BB-2847',book:'Engineering Mathematics Vol.I',author:'1st Yr · Engineering',from:'Trichy',to:'Karur',status:'In Transit',eta:'Today 4 PM',courier:'ST Courier',etaClass:'eta-today'},
+  {id:'BB-2841',book:"Gray's Anatomy",author:'2nd Yr · Medical',from:'Madurai',to:'Theni',status:'In Transit',eta:'Tomorrow',courier:'Professional',etaClass:'eta-sched'},
+  {id:'BB-2836',book:'Data Structures',author:'2nd Yr · Engineering',from:'Trichy',to:'Madurai',status:'Delivered',eta:'Delivered',courier:'ST Courier',etaClass:'eta-done'},
+  {id:'BB-2831',book:'பொதுத்தமிழ் 12th',author:'Std 12 · School',from:'Trichy',to:'Perambalur',status:'Awaiting Pickup',eta:'Today 2 PM',courier:'Rotaract',etaClass:'eta-today'},
+  {id:'BB-2828',book:'Financial Accounting',author:'3rd Yr · Commerce',from:'Karur',to:'Madurai',status:'Delivered',eta:'Delivered',courier:'ST Courier',etaClass:'eta-done'},
+  {id:'BB-2822',book:'Power Systems Engg',author:'4th Yr · Engineering',from:'Trichy',to:'Dindigul',status:'Booked',eta:'Tmrw 10 AM',courier:'Professional',etaClass:'eta-sched'},
+  {id:'BB-2816',book:'Fluid Mechanics',author:'3rd Yr · Engineering',from:'Trichy',to:'Karur',status:'Returned',eta:'Returned',courier:'ST Courier',etaClass:'eta-sched'},
+  {id:'BB-2810',book:'Control Systems',author:'3rd Yr · Engineering',from:'Trichy',to:'Pudukkottai',status:'In Transit',eta:'Tomorrow',courier:'ST Courier',etaClass:'eta-sched'},
+];
+
+const scMap={
+  'Booked':'sc-booked','Awaiting Pickup':'sc-pickup',
+  'In Transit':'sc-transit','Delivered':'sc-delivered','Returned':'sc-returned'
+};
+
+let currentFilter='all';
+function renderTable(data){
+  const tbody=document.getElementById('shipBody');
+  tbody.innerHTML='';
+  data.forEach(s=>{
+    const cls=scMap[s.status]||'sc-booked';
+    tbody.innerHTML+=`<tr onclick="loadTracker('${s.id}')">
+      <td><span class="track-id">${s.id}</span></td>
+      <td><div class="book-cell-s"><div class="bc-title">${s.book}</div><div class="bc-sub">${s.author}</div></div></td>
+      <td>
+        <div class="route-cell">
+          <span class="route-from">${s.from}</span>
+          <span class="route-arrow">→</span>
+          <span class="route-to">${s.to}</span>
+        </div>
+      </td>
+      <td><span class="status-chip ${cls}"><span class="sc-dot"></span>${s.status}</span></td>
+      <td><span class="${s.etaClass}">${s.eta}</span></td>
+      <td style="font-size:0.73rem;color:var(--ink-soft)">${s.courier}</td>
+      <td><button class="view-btn" onclick="event.stopPropagation();loadTracker('${s.id}')">Track</button></td>
+    </tr>`;
+  });
+}
+renderTable(SHIPMENTS);
+
+function filterTab(el,filter){
+  document.querySelectorAll('.fs-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter=filter;
+  applyFilters();
+}
+function filterSearch(q){
+  applyFilters(q);
+}
+function applyFilters(q=''){
+  let data=SHIPMENTS;
+  if(currentFilter!=='all') data=data.filter(s=>s.status===currentFilter);
+  if(q) data=data.filter(s=>s.id.toLowerCase().includes(q.toLowerCase())||s.book.toLowerCase().includes(q.toLowerCase()));
+  renderTable(data);
+}
+
+// Stepper data per shipment
+const STEPS_DATA={
+  'BB-2847':[
+    {icon:'✅',title:'Order Booked',detail:'DRR Harish approved · NIT Trichy RC',time:'07 May, 8:30 AM',state:'done'},
+    {icon:'📥',title:'Picked Up',detail:'Collected from NIT Trichy Rotaract Club',time:'07 May, 11:15 AM',state:'done'},
+    {icon:'🚚',title:'In Transit',detail:'En route Trichy → Karur Hub',time:'07 May, 1:00 PM',state:'active'},
+    {icon:'📬',title:'Out for Delivery',detail:'Assigned to delivery agent',time:'Expected today',state:'pending'},
+    {icon:'🎉',title:'Delivered',detail:'Arun M. · Karur',time:'ETA: Today 4–6 PM',state:'pending'},
+  ],
+  'BB-2836':[
+    {icon:'✅',title:'Order Booked',detail:'DRR approved · Trichy',time:'04 May, 9:00 AM',state:'done'},
+    {icon:'📥',title:'Picked Up',detail:'Collected from Trichy RC',time:'04 May, 12:00 PM',state:'done'},
+    {icon:'🚚',title:'In Transit',detail:'Trichy → Madurai Hub',time:'05 May, 8:30 AM',state:'done'},
+    {icon:'📬',title:'Out for Delivery',detail:'Assigned · Madurai',time:'06 May, 10:00 AM',state:'done'},
+    {icon:'🎉',title:'Delivered',detail:'Priya S. · Madurai',time:'06 May, 2:30 PM',state:'done'},
+  ],
+  'BB-2831':[
+    {icon:'✅',title:'Order Booked',detail:'DRR approved · NIT Trichy',time:'07 May, 7:00 AM',state:'done'},
+    {icon:'📥',title:'Awaiting Pickup',detail:'Ready at NIT Trichy Rotaract — packed',time:'Today 2 PM',state:'active'},
+    {icon:'🚚',title:'In Transit',detail:'Trichy → Perambalur',time:'Scheduled',state:'pending'},
+    {icon:'📬',title:'Out for Delivery',detail:'',time:'',state:'pending'},
+    {icon:'🎉',title:'Delivered',detail:'Ravi T. · Perambalur',time:'',state:'pending'},
+  ],
+};
+
+function loadTracker(id){
+  const s=SHIPMENTS.find(x=>x.id===id);
+  if(!s) return;
+  document.getElementById('liveId').textContent=s.id;
+  document.getElementById('liveBook').textContent='📚 '+s.book;
+  document.getElementById('liveCourier').textContent=s.courier+' · RID MMM';
+  document.getElementById('dbFrom').textContent=s.from+' Rotaract Club';
+  document.getElementById('dbTo').textContent=s.to;
+  document.getElementById('dbEta').textContent=s.eta;
+  document.getElementById('dbEta').className='db-v '+(s.etaClass);
+
+  const steps=STEPS_DATA[id]||STEPS_DATA['BB-2847'];
+  const sw=document.getElementById('stepperWrap');
+  sw.innerHTML='';
+  steps.forEach(st=>{
+    const ico=st.state==='done'?'✓':st.state==='active'?st.icon:'○';
+    sw.innerHTML+=`<div class="step ${st.state}">
+      <div class="step-ico-wrap">${ico}</div>
+      <div class="step-body">
+        <div class="step-title">${st.title}</div>
+        <div class="step-detail">${st.detail}</div>
+        ${st.time?`<div class="step-time">${st.time}</div>`:''}
+      </div>
+    </div>`;
+  });
+  showToast(`📦 Tracking loaded: ${id}`);
+}
+loadTracker('BB-2847');
+
+// Quick track
+function quickTrack(){
+  const v=document.getElementById('trackInput').value.trim().toUpperCase();
+  if(!v){showToast('⚠️ Please enter a tracking ID.');return;}
+  const s=SHIPMENTS.find(x=>x.id===v);
+  if(s) loadTracker(v);
+  else showToast('❌ Tracking ID not found. Check and retry.');
+}
+
+// District grid
+const DISTRICTS=[
+  {name:'Trichy',count:28,color:'#003F87',pct:85},
+  {name:'Karur',count:14,color:'#2E7D32',pct:55},
+  {name:'Madurai',count:18,color:'#C8960C',pct:68},
+  {name:'Dindigul',count:9,color:'#0D7377',pct:42},
+  {name:'Theni',count:6,color:'#6A1B9A',pct:30},
+  {name:'Pudukkottai',count:5,color:'#B84F00',pct:25},
+  {name:'Ariyalur',count:3,color:'#1565C0',pct:18},
+  {name:'Perambalur',count:4,color:'#558B2F',pct:22},
+  {name:'Thuraiyur',count:2,color:'#00695C',pct:12},
+];
+const dg=document.getElementById('distGrid');
+DISTRICTS.forEach(d=>{
+  dg.innerHTML+=`<div class="district-cell">
+    <div class="dc-name">${d.name}</div>
+    <div class="dc-num" style="color:${d.color}">${d.count}</div>
+    <div class="dc-bar"><div class="dc-fill" style="width:${d.pct}%;background:${d.color}"></div></div>
+  </div>`;
+});
+
+// Timeline
+const TIMELINE=[
+  {dot:'#2E7D32',text:'<strong>BB-2836</strong> delivered to Priya S. · Madurai',time:'2 hr ago',id:'BB-2836'},
+  {dot:'#0277BD',text:'<strong>BB-2847</strong> picked up from NIT Trichy RC',time:'3 hr ago',id:'BB-2847'},
+  {dot:'#F57C00',text:'<strong>BB-2831</strong> ready for pickup — NIT Trichy',time:'4 hr ago',id:'BB-2831'},
+  {dot:'#5C6BC0',text:'<strong>BB-2822</strong> booked by DRR Harish',time:'5 hr ago',id:'BB-2822'},
+  {dot:'#2E7D32',text:'<strong>BB-2828</strong> delivered to Deepa K. · Madurai',time:'Yesterday',id:'BB-2828'},
+  {dot:'#6D4C41',text:'<strong>BB-2816</strong> returned successfully to Trichy RC',time:'Yesterday',id:'BB-2816'},
+];
+const tm=document.getElementById('timelineMini');
+TIMELINE.forEach(t=>{
+  tm.innerHTML+=`<div class="tl-item">
+    <div class="tl-dot" style="background:${t.dot}"></div>
+    <div class="tl-body">
+      <div class="tl-text">${t.text}</div>
+      <div class="tl-time">${t.time}</div>
+    </div>
+    <span class="tl-id" onclick="loadTracker('${t.id}')" style="cursor:pointer">${t.id}</span>
+  </div>`;
+});
+
+// Toast
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),4000);
+}
+</script>
+</body>
+</html>
